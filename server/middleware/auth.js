@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const JWT_SECRET = process.env.JWT_SECRET || "dev-jwt-secret-change-me";
 
 // Verifies the "Authorization: Bearer <token>" header, decodes it, and
 // attaches { id, email, role } to req.user for every downstream
@@ -12,7 +13,7 @@ function verifyToken(req, res, next) {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET);
     req.user = decoded; // { id, email, role, iat, exp }
     return next();
   } catch (error) {

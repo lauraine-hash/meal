@@ -1,9 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import Sidebar from "../components/Sidebar";
 import TopNavbar from "../components/TopNavbar";
 import { getNotifications, markNotificationRead } from "../services/api";
 
 const Notifications = () => {
+  const { t } = useTranslation();
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -45,8 +47,8 @@ const Notifications = () => {
 
         <div className="container p-4">
           <div className="d-flex align-items-center gap-2 mb-4">
-            <h2 className="page-title mb-0">Notifications</h2>
-            {unreadCount > 0 && <span className="tab-count">{unreadCount} new</span>}
+            <h2 className="page-title mb-0">{t("notificationsPage.title")}</h2>
+            {unreadCount > 0 && <span className="tab-count">{t("notificationsPage.newCount", { count: unreadCount })}</span>}
           </div>
 
           {loading ? (
@@ -60,8 +62,8 @@ const Notifications = () => {
               <div className="icon-badge mx-auto" style={{ borderRadius: "50%", background: "var(--pepper-soft)", color: "var(--pepper-dark)" }}>
                 <i className="bi bi-bell" aria-hidden="true"></i>
               </div>
-              <h5 className="mt-2 mb-1">You're all caught up</h5>
-              <p className="text-muted mb-0">No notifications yet.</p>
+              <h5 className="mt-2 mb-1">{t("notificationsPage.caughtUp")}</h5>
+              <p className="text-muted mb-0">{t("notificationsPage.empty")}</p>
             </div>
           ) : (
             <div className="d-flex flex-column gap-2 fade-in">
@@ -85,7 +87,7 @@ const Notifications = () => {
 
                   {!item.is_read && (
                     <button className="btn btn-outline-soft btn-sm flex-shrink-0" onClick={() => handleMarkRead(item.id)}>
-                      Mark read
+                      {t("notificationsPage.markRead")}
                     </button>
                   )}
                 </div>

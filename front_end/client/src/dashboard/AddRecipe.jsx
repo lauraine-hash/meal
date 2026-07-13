@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import Sidebar from "../components/Sidebar";
 import TopNavbar from "../components/TopNavbar";
 import API from "../services/api";
 import { extractYouTubeId } from "../utils/youtube";
 
 const AddRecipe = () => {
+  const { t } = useTranslation();
   const [form, setForm] = useState({
     name: "",
     description: "",
@@ -24,7 +26,7 @@ const AddRecipe = () => {
     try {
       await API.post("/recipe-request", form);
 
-      setMessage({ type: "success", text: "Recipe submitted! Check your email — we've sent a thank-you note, and our team will review it shortly." });
+      setMessage({ type: "success", text: t("addRecipe.success") });
 
       setForm({
         name: "",
@@ -36,7 +38,7 @@ const AddRecipe = () => {
       });
     } catch (error) {
       console.error(error);
-      setMessage({ type: "error", text: "Couldn't submit your recipe. Please try again." });
+      setMessage({ type: "error", text: t("addRecipe.error") });
     } finally {
       setSubmitting(false);
     }
@@ -50,9 +52,9 @@ const AddRecipe = () => {
         <TopNavbar />
 
         <div className="container p-4 fade-in" style={{ maxWidth: 640 }}>
-          <span className="eyebrow mb-2 d-block">Share a recipe</span>
-          <h2 className="page-title mb-1">Submit a recipe</h2>
-          <p className="text-muted mb-4">Send us a recipe you love — once approved, it'll appear for everyone to discover.</p>
+          <span className="eyebrow mb-2 d-block">{t("addRecipe.eyebrow")}</span>
+          <h2 className="page-title mb-1">{t("addRecipe.title")}</h2>
+          <p className="text-muted mb-4">{t("addRecipe.subtitle")}</p>
 
           {message && (
             <div
@@ -69,43 +71,43 @@ const AddRecipe = () => {
           )}
 
           <form onSubmit={handleSubmit} className="card-soft">
-            <label className="form-label">Recipe name</label>
+            <label className="form-label">{t("addRecipe.name")}</label>
             <input
               className="form-control mb-3"
-              placeholder="e.g. Grilled plantain with peanut sauce"
+              placeholder={t("addRecipe.namePlaceholder")}
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               required
             />
 
-            <label className="form-label">Description</label>
+            <label className="form-label">{t("forms.description")}</label>
             <textarea
               className="form-control mb-3"
-              placeholder="A short, appetizing description"
+              placeholder={t("addRecipe.descriptionPlaceholder")}
               rows={2}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
             />
 
-            <label className="form-label">Ingredients</label>
+            <label className="form-label">{t("addRecipe.ingredients")}</label>
             <textarea
               className="form-control mb-3"
-              placeholder="One ingredient per line"
+              placeholder={t("addRecipe.ingredientsPlaceholder")}
               rows={4}
               value={form.ingredients}
               onChange={(e) => setForm({ ...form, ingredients: e.target.value })}
             />
 
-            <label className="form-label">Instructions</label>
+            <label className="form-label">{t("addRecipe.instructions")}</label>
             <textarea
               className="form-control mb-3"
-              placeholder="Step-by-step preparation"
+              placeholder={t("addRecipe.instructionsPlaceholder")}
               rows={5}
               value={form.instructions}
               onChange={(e) => setForm({ ...form, instructions: e.target.value })}
             />
 
-            <label className="form-label">Image URL</label>
+            <label className="form-label">{t("addRecipe.imageUrl")}</label>
             <input
               className="form-control mb-2"
               placeholder="https://..."
@@ -116,7 +118,7 @@ const AddRecipe = () => {
             {form.image && (
               <img
                 src={form.image}
-                alt="Recipe preview"
+                alt={t("addRecipe.previewAlt")}
                 className="mb-3"
                 style={{ width: "100%", maxHeight: 200, objectFit: "cover", borderRadius: "var(--radius-sm)" }}
                 onError={(e) => { e.target.style.display = "none"; }}
@@ -124,7 +126,7 @@ const AddRecipe = () => {
             )}
 
             <label className="form-label">
-              YouTube video URL <span className="text-muted" style={{ fontWeight: 400 }}>(optional)</span>
+              {t("addRecipe.youtubeUrl")} <span className="text-muted" style={{ fontWeight: 400 }}>({t("addRecipe.optional")})</span>
             </label>
             <input
               className="form-control mb-2"
@@ -133,7 +135,7 @@ const AddRecipe = () => {
               onChange={(e) => setForm({ ...form, youtube_url: e.target.value })}
             />
             <p className="text-muted mb-2" style={{ fontSize: 12.5 }}>
-              Got a cooking video for this recipe? Paste the link and it'll play right on the recipe page once approved.
+              {t("addRecipe.youtubeHint")}
             </p>
 
             {(() => {
@@ -142,7 +144,7 @@ const AddRecipe = () => {
                 <div className="mb-3" style={{ position: "relative", paddingTop: "56.25%", borderRadius: "var(--radius-sm)", overflow: "hidden" }}>
                   <iframe
                     src={`https://www.youtube.com/embed/${videoId}`}
-                    title="Video preview"
+                    title={t("addRecipe.videoPreview")}
                     style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
                     allowFullScreen
                   />
@@ -151,14 +153,14 @@ const AddRecipe = () => {
                 form.youtube_url && (
                   <p className="mb-3" style={{ fontSize: 12.5, color: "var(--danger)" }}>
                     <i className="bi bi-exclamation-circle me-1"></i>
-                    Doesn't look like a valid YouTube link yet.
+                    {t("addRecipe.invalidYoutube")}
                   </p>
                 )
               );
             })()}
 
             <button className="btn btn-pepper btn-ripple w-100 mt-2" disabled={submitting}>
-              {submitting ? "Submitting..." : "Submit recipe"}
+              {submitting ? t("addRecipe.submitting") : t("addRecipe.submit")}
             </button>
           </form>
         </div>

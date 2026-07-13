@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import API from "../services/api";
 import authBg from "../assets/backgrounds/stew-bowl.webp";
 
@@ -7,6 +8,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function Register() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [form, setForm] = useState({
     username: "",
@@ -36,7 +38,7 @@ function Register() {
     setError(null);
 
     if (!canSubmit) {
-      setError("Please check the highlighted fields below.");
+      setError(t("register.validationSummary"));
       return;
     }
 
@@ -49,7 +51,7 @@ function Register() {
       navigate("/login?registered=1");
     } catch (err) {
       console.error(err);
-      setError(err.response?.data?.message || "Something went wrong. Please try again.");
+      setError(err.response?.data?.message || t("common.genericError"));
     } finally {
       setSubmitting(false);
     }
@@ -59,12 +61,12 @@ function Register() {
     <div className="auth-shell fade-in">
       <div className="auth-shell__art" style={{ backgroundImage: `url(${authBg})` }}>
         <div className="auth-shell__art-content">
-          <span className="eyebrow" style={{ color: "var(--palmwine)" }}>Meal Labs</span>
+          <span className="eyebrow" style={{ color: "var(--palmwine)" }}>{t("sidebar.brand")}</span>
           <h2 style={{ color: "#fff", fontSize: 28, marginTop: 10, marginBottom: 10 }}>
-            Join and start discovering
+            {t("register.heroTitle")}
           </h2>
           <p style={{ color: "rgba(255,255,255,0.8)", fontSize: 14.5, maxWidth: 320, margin: 0 }}>
-            Get AI-matched recipes and order from restaurants near you, all in one place.
+            {t("register.heroSubtitle")}
           </p>
         </div>
       </div>
@@ -73,10 +75,10 @@ function Register() {
         <div style={{ maxWidth: 400, width: "100%" }}>
           <div className="text-center mb-4">
             <div className="brand-wordmark brand-wordmark--lg brand-wordmark--on-light">
-              <span className="brand-wordmark__accent">ML</span>&nbsp;Meal&nbsp;Labs
+              <span className="brand-wordmark__accent">ML</span>&nbsp;{t("sidebar.brand")}
             </div>
-            <h2 className="page-title mb-1" style={{ marginBottom: 4 }}>Create your account</h2>
-            <p className="text-muted" style={{ fontSize: 14 }}>Join and start discovering meals near you</p>
+            <h2 className="page-title mb-1" style={{ marginBottom: 4 }}>{t("register.title")}</h2>
+            <p className="text-muted" style={{ fontSize: 14 }}>{t("register.subtitle")}</p>
           </div>
 
           {error && (
@@ -93,23 +95,23 @@ function Register() {
           )}
 
           <form onSubmit={handleSubmit}>
-            <label className="form-label">Username</label>
+            <label className="form-label">{t("forms.username")}</label>
             <input
               className="form-control mb-3"
               name="username"
-              placeholder="Your name"
+              placeholder={t("forms.usernamePlaceholder")}
               value={form.username}
               onChange={handleChange}
               autoComplete="name"
               required
             />
 
-            <label className="form-label">Email</label>
+            <label className="form-label">{t("forms.email")}</label>
             <input
               className="form-control mb-1"
               type="email"
               name="email"
-              placeholder="you@example.com"
+              placeholder={t("forms.emailPlaceholder")}
               value={form.email}
               onChange={handleChange}
               autoComplete="email"
@@ -117,17 +119,17 @@ function Register() {
               required
             />
             {!emailValid && (
-              <p className="mb-2" style={{ fontSize: 12.5, color: "var(--danger)" }}>Enter a valid email address.</p>
+              <p className="mb-2" style={{ fontSize: 12.5, color: "var(--danger)" }}>{t("register.invalidEmail")}</p>
             )}
             {emailValid && <div className="mb-3" />}
 
-            <label className="form-label">Password</label>
+            <label className="form-label">{t("forms.password")}</label>
             <div className="position-relative mb-1">
               <input
                 className="form-control"
                 type={showPassword ? "text" : "password"}
                 name="password"
-                placeholder="At least 6 characters"
+                placeholder={t("forms.passwordMin")}
                 value={form.password}
                 onChange={handleChange}
                 autoComplete="new-password"
@@ -139,33 +141,33 @@ function Register() {
                 onClick={() => setShowPassword((s) => !s)}
                 className="site-navbar__icon-btn"
                 style={{ position: "absolute", right: 4, top: "50%", transform: "translateY(-50%)", width: 34, height: 34, fontSize: 15 }}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? t("forms.hidePassword") : t("forms.showPassword")}
               >
                 <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`} aria-hidden="true"></i>
               </button>
             </div>
             {!passwordValid && (
-              <p className="mb-2" style={{ fontSize: 12.5, color: "var(--danger)" }}>Password must be at least 6 characters.</p>
+              <p className="mb-2" style={{ fontSize: 12.5, color: "var(--danger)" }}>{t("register.invalidPassword")}</p>
             )}
             {passwordValid && <div className="mb-3" />}
 
-            <label className="form-label">Phone</label>
+            <label className="form-label">{t("forms.phone")}</label>
             <input
               className="form-control mb-4"
               name="phone"
-              placeholder="e.g. 6XX XXX XXX"
+              placeholder={t("forms.phonePlaceholder")}
               value={form.phone}
               onChange={handleChange}
               autoComplete="tel"
             />
 
             <button className="btn btn-pepper btn-ripple w-100" type="submit" disabled={submitting} style={{ padding: "12px 0" }}>
-              {submitting ? "Creating account..." : "Create account"}
+              {submitting ? t("register.submitting") : t("register.submit")}
             </button>
           </form>
 
           <p className="text-center mt-4 mb-0" style={{ fontSize: 14 }}>
-            Already have an account? <Link to="/login" style={{ color: "var(--pepper-dark)", fontWeight: 600 }}>Log in</Link>
+            {t("register.haveAccount")} <Link to="/login" style={{ color: "var(--pepper-dark)", fontWeight: 600 }}>{t("register.loginLink")}</Link>
           </p>
         </div>
       </div>

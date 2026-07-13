@@ -1,13 +1,25 @@
 const OpenAI = require("openai");
 
-const client = new OpenAI({
-  apiKey: process.env.OPENROUTER_API_KEY,
-  baseURL: "https://openrouter.ai/api/v1",
-  defaultHeaders: {
-    "HTTP-Referer": process.env.APP_URL || "http://localhost:5173",
-    "X-Title": "AI Meal Recommendation System",
-  },
-});
+// GitHub Models: GitHub's own free inference API, OpenAI-SDK compatible.
+// Auth is a GitHub Personal Access Token (no special scopes needed for the
+// free tier) - generate one at https://github.com/settings/tokens on the
+// account you want the usage billed against (rate limits are per-account).
+let client = null;
+
+function getClient() {
+  if (!process.env.GITHUB_MODELS_TOKEN) {
+    return null;
+  }
+
+  if (!client) {
+    client = new OpenAI({
+      apiKey: process.env.GITHUB_MODELS_TOKEN,
+      baseURL: "https://models.github.ai/inference",
+    });
+  }
+
+  return client;
+}
 
 const SYSTEM_PROMPT = `
 # System Prompt – AI Nutritionist Assistant and Meal Suggestion System
@@ -304,72 +316,110 @@ Your objective is to provide personalized, varied, realistic, accessible nutriti
 const LANGUAGE_DIRECTIVE = {
   en: "\n\n# 14. Language\n\nRespond in English, regardless of the language used elsewhere in this prompt.",
   fr: "\n\n# 14. Langue\n\nRépondez en français, quelle que soit la langue utilisée ailleurs dans ce prompt. Utilisez un français clair et naturel, adapté à un lectorat camerounais.",
+  es: "\n\n# 14. Idioma\n\nResponde en español claro y natural.",
 };
 
-// Free models on OpenRouter share a pooled capacity and return 429s often.
-// FALLBACK_MODELS lets OpenRouter automatically try the next model in the
-// list if the primary one is saturated. Keep the primary model first.
+const PERSONALIZATION_DIRECTIVE = `
+\n\n# 15. Personalization Guardrails
+
+- If any critical information is missing, ask targeted clarification questions FIRST.
+- Never give generic meal plans without using known user context.
+- Explicitly reject ingredients that conflict with allergies, intolerances, or medical conditions.
+- Prefer ingredients that match the user's declared location, budget, diet type, and preferences.
+- When you provide recommendations, structure each meal as:
+  1) Meal name
+  2) Main ingredients
+  3) Short nutritional explanation
+  4) Natural local drink
+  5) Reason this meal fits the user's profile
+`;
+
+// GitHub Models rate-limits per model tier (roughly: "low" tier ~150
+// req/day, "high" tier ~50 req/day - see https://models.github.ai/catalog/models).
+// Unlike OpenRouter, GitHub Models has no server-side multi-model fallback
+// parameter, so FALLBACK_MODELS is walked client-side below, model by model.
+// "low" tier models come first for a bigger daily allowance day-to-day;
+// "high" tier ones are kept as a quality fallback when the low-tier ones
+// are exhausted or unavailable. Verified against the live catalog on
+// 2026-07-13 - re-check with GET https://models.github.ai/catalog/models
+// if any of these ever get renamed/retired.
 const FALLBACK_MODELS = [
-  process.env.OPENROUTER_MODEL,
-  "meta-llama/llama-3.3-70b-instruct:free",
-  "deepseek/deepseek-r1:free",
+  process.env.GITHUB_MODELS_MODEL,
+  "openai/gpt-4o-mini",
+  "mistral-ai/mistral-medium-2505",
+  "microsoft/phi-4",
+  "meta/llama-3.3-70b-instruct",
 ].filter(Boolean);
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function getNutritionistReply(history, attempt = 1, lang = "en") {
-  const MAX_ATTEMPTS = 3;
-  const safeLang = lang === "fr" ? "fr" : "en";
+async function callModel(client, model, safeLang, userProfileContext, history) {
+  return client.chat.completions.create({
+    model,
 
-  try {
-    const response = await client.chat.completions.create({
-      model: FALLBACK_MODELS[0],
-
-      messages: [
-        {
-          role: "system",
-          content: SYSTEM_PROMPT + LANGUAGE_DIRECTIVE[safeLang],
-        },
-
-        ...history.map((msg) => ({
-          role: msg.sender === "user" ? "user" : "assistant",
-          content: msg.message,
-        })),
-      ],
-
-      max_tokens: 1500,
-      temperature: 0.7,
-
-      // OpenRouter-specific: if the primary model 429s or is unavailable,
-      // retry against the next model in this list within the same call.
-      extra_body: {
-        models: FALLBACK_MODELS,
-        route: "fallback",
+    messages: [
+      {
+        role: "system",
+        content:
+          SYSTEM_PROMPT +
+          LANGUAGE_DIRECTIVE[safeLang] +
+          PERSONALIZATION_DIRECTIVE +
+          (userProfileContext ? `\n\n# 16. Stored user profile\n${userProfileContext}` : ""),
       },
-    });
 
-    return (
-      response.choices?.[0]?.message?.content ||
-      (safeLang === "fr"
-        ? "Désolé, je n'ai pas pu générer de réponse."
-        : "Sorry, I couldn't generate a response.")
-    );
-  } catch (error) {
-    const status = error?.status || error?.response?.status;
-    console.error(
-      "OpenRouter Error:",
-      error.response?.data || error.message || error
-    );
+      ...history.map((msg) => ({
+        role: msg.sender === "user" ? "user" : "assistant",
+        content: msg.message,
+      })),
+    ],
 
-    // 429 = provider capacity exhausted, not a bug. Back off and retry a
-    // couple of times before giving up.
-    if (status === 429 && attempt < MAX_ATTEMPTS) {
-      await sleep(attempt * 1000); // 1s, then 2s
-      return getNutritionistReply(history, attempt + 1, safeLang);
-    }
+    max_tokens: 1500,
+    temperature: 0.7,
+  });
+}
 
-    throw new Error("Failed to communicate with OpenRouter.");
+async function getNutritionistReply(history, lang = "en", userProfileContext = "") {
+  const safeLang = lang === "fr" ? "fr" : lang === "es" ? "es" : "en";
+  const githubModelsClient = getClient();
+
+  if (!githubModelsClient) {
+    return safeLang === "fr"
+      ? "Le service IA n'est pas configuré pour le moment. Ajoutez GITHUB_MODELS_TOKEN dans le fichier .env du backend pour activer les recommandations IA."
+      : safeLang === "es"
+        ? "El servicio de IA no está configurado por ahora. Agrega GITHUB_MODELS_TOKEN en el archivo .env del backend para activarlo."
+        : "The AI service is not configured right now. Add GITHUB_MODELS_TOKEN to the backend .env file to enable AI recommendations.";
   }
+
+  let lastError = null;
+
+  // Try every model in FALLBACK_MODELS in order, moving on immediately on
+  // a rate limit / server error instead of retrying the same saturated
+  // model - a failed request still counts against that model's daily
+  // quota, so hammering one model repeatedly wastes allowance for nothing.
+  for (const model of FALLBACK_MODELS) {
+    try {
+      const response = await callModel(githubModelsClient, model, safeLang, userProfileContext, history);
+
+      return (
+        response.choices?.[0]?.message?.content ||
+        (safeLang === "fr"
+          ? "Désolé, je n'ai pas pu générer de réponse."
+          : "Sorry, I couldn't generate a response.")
+      );
+    } catch (error) {
+      lastError = error;
+      const status = error?.status || error?.response?.status;
+      console.error(`GitHub Models Error (${model}):`, error.response?.data || error.message || error);
+
+      const isRetryableWithNextModel = status === 429 || status === undefined || status >= 500;
+      if (!isRetryableWithNextModel) {
+        break; // a real client error (bad request, auth, etc.) won't fix itself by switching models
+      }
+    }
+  }
+
+  console.error("GitHub Models: all fallback models failed.", lastError?.message || lastError);
+  throw new Error("Failed to communicate with GitHub Models.");
 }
 
 module.exports = {

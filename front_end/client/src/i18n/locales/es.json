@@ -1,0 +1,55 @@
+{
+  "common": {
+    "logout": "Cerrar sesión",
+    "loading": "Cargando...",
+    "language": "Idioma"
+  },
+  "auth": {
+    "login": "Iniciar sesión",
+    "register": "Registrarse"
+  },
+  "home": {
+    "eyebrow": "Recetas",
+    "title": "Recetas para hoy",
+    "countAvailable": "{{count}} recetas disponibles",
+    "searchPlaceholder": "Buscar recetas...",
+    "searchLabel": "Buscar recetas",
+    "noMatch": "No hay recetas para \"{{query}}\".",
+    "noCountryMatch": "No se encontraron recetas para este país.",
+    "countryFilterLabel": "País",
+    "countryFilterAll": "Todos los países",
+    "sectionMeals": "Comidas",
+    "sectionDrinks": "Bebidas",
+    "sectionDesserts": "Postres",
+    "viewRecipe": "Ver receta",
+    "saveRecipe": "Guardar receta",
+    "saved": "Guardada",
+    "saving": "Guardando...",
+    "removeFromSaved": "Quitar de guardadas"
+  },
+  "ai": {
+    "title": "Nutricionista IA",
+    "eyebrow": "Pregúntame sobre alimentación",
+    "description": "Cuéntame tu contexto y te propongo comidas personalizadas.",
+    "clearChat": "Borrar chat",
+    "clearConfirm": "¿Borrar toda la conversación?",
+    "paymentSuccess": "Suscripción activa.",
+    "limitReachedTitle": "Alcanzaste el límite gratis",
+    "subscribeButton": "Suscribirse - {{price}} FCFA (Mobile Money)",
+    "subscribeNote": "Recibirás una solicitud de pago en tu teléfono.",
+    "subscribeModalTitle": "Suscribirse al Nutricionista IA",
+    "amountLabel": "{{price}} FCFA / mes"
+  },
+  "sidebar": {
+    "recipes": "Recetas",
+    "nearbyRestaurants": "Restaurantes cercanos",
+    "dashboard": "Panel"
+  },
+  "nav": {
+    "cart": "Ver carrito",
+    "notifications": "Ver notificaciones",
+    "welcomeBack": "Bienvenido, {{name}}",
+    "there": "usuario",
+    "user": "Usuario"
+  }
+}

@@ -10,6 +10,69 @@ const MEALS = [
   { column: "dinner_time", label: "dinner" },
 ];
 
+function safeLang(v) {
+  if (v === "fr") return "fr";
+  if (v === "es") return "es";
+  return "en";
+}
+
+function buildRecommendationMessage(user, mealLabel, suggestion) {
+  const lang = safeLang(user?.preferred_language);
+  const mealLabelLocalized =
+    lang === "fr"
+      ? { breakfast: "petit-déjeuner", lunch: "déjeuner", dinner: "dîner" }[mealLabel] || mealLabel
+      : lang === "es"
+        ? { breakfast: "desayuno", lunch: "almuerzo", dinner: "cena" }[mealLabel] || mealLabel
+        : mealLabel;
+  const city = user?.location_city || user?.location_country || null;
+  const diet = user?.diet_type || null;
+  const goal = user?.nutrition_goal || null;
+  const prefs = user?.food_preferences || null;
+
+  if (lang === "fr") {
+    const context = [
+      diet ? `régime ${diet}` : null,
+      goal ? `objectif ${goal}` : null,
+      prefs ? `préférences: ${prefs}` : null,
+      city ? `zone: ${city}` : null,
+    ]
+      .filter(Boolean)
+      .join(" | ");
+
+    return suggestion
+      ? `Il est l'heure du ${mealLabelLocalized}. Suggestion: \"${suggestion}\". ${context ? `Profil pris en compte (${context}).` : ""}`.trim()
+      : `Il est l'heure du ${mealLabelLocalized}. Consultez les recettes recommandées pour votre profil.`;
+  }
+
+  if (lang === "es") {
+    const context = [
+      diet ? `dieta ${diet}` : null,
+      goal ? `objetivo ${goal}` : null,
+      prefs ? `preferencias: ${prefs}` : null,
+      city ? `zona: ${city}` : null,
+    ]
+      .filter(Boolean)
+      .join(" | ");
+
+    return suggestion
+      ? `Es hora de ${mealLabelLocalized}. Sugerencia: \"${suggestion}\". ${context ? `Perfil considerado (${context}).` : ""}`.trim()
+      : `Es hora de ${mealLabelLocalized}. Revisa recetas recomendadas para tu perfil.`;
+  }
+
+  const context = [
+    diet ? `diet ${diet}` : null,
+    goal ? `goal ${goal}` : null,
+    prefs ? `preferences: ${prefs}` : null,
+    city ? `area: ${city}` : null,
+  ]
+    .filter(Boolean)
+    .join(" | ");
+
+  return suggestion
+    ? `It's ${mealLabelLocalized} time. Suggestion: "${suggestion}". ${context ? `Profile considered (${context}).` : ""}`.trim()
+    : `It's ${mealLabelLocalized} time. Check today's recommended recipes for your profile.`;
+}
+
 // Cameroon doesn't observe daylight saving, so this is a fixed UTC+1 offset,
 // but using Intl with a real IANA timezone is more robust than hardcoding.
 function getCurrentHHMM() {
@@ -44,24 +107,37 @@ async function runReminderCheck() {
       const suggestion = await pickRandomRecipeName();
 
       for (const user of users) {
-        // In-app notification - shows up in their notification bell
-        // immediately, doesn't depend on them checking email
+        const message = buildRecommendationMessage(user, meal.label, suggestion);
+
         await NotificationModel.createNotification(
           user.id,
-          suggestion
-            ? `It's ${meal.label} time! How about trying "${suggestion}" today?`
-            : `It's ${meal.label} time! Check out today's recipes.`,
+          message,
           "meal_reminder"
         );
 
-        if (!user.email) continue;
+        if (!user.email || user.email_notifications_enabled === 0) continue;
+
+        const lang = safeLang(user?.preferred_language);
+        const subject =
+          lang === "fr"
+            ? `Rappel ${meal.label} 🍽️`
+            : lang === "es"
+              ? `Recordatorio de ${meal.label} 🍽️`
+              : `Time for ${meal.label}! 🍽️`;
+
+        const intro =
+          lang === "fr"
+            ? `Bonjour ${user.username || ""},`
+            : lang === "es"
+              ? `Hola ${user.username || ""},`
+              : `Hi ${user.username || "there"},`;
 
         await sendMail({
           to: user.email,
-          subject: `Time for ${meal.label}! 🍽️`,
+          subject,
           html: `
-            <p>Hi ${user.username || "there"},</p>
-            <p>It's time for ${meal.label} — your daily reminder from the app!</p>
+            <p>${intro}</p>
+            <p>${message}</p>
             ${suggestion ? `<p>Feeling indecisive? Try <strong>${suggestion}</strong> today.</p>` : ""}
             <p>Bon appétit! 🍲</p>
             <p style="font-size:12px;color:#888;">

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 // Maps every status string used across orders / owner requests / recipe
 // requests to one consistent visual language:
 //   - "cooking" (palm-wine, steam) = actively in progress
@@ -18,12 +20,13 @@ const STATUS_MAP = {
 };
 
 export default function PotStatus({ status }) {
+  const { t } = useTranslation();
   const config = STATUS_MAP[status] || { tone: "off", steam: false };
 
   return (
     <span className={`pot-status pot-status--${config.tone}`}>
       {config.steam && <span className="pot-status__steam" />}
-      {status}
+      {t(`status.${status}`, status)}
     </span>
   );
 }

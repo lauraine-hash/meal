@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { getRecipes, saveRecipe, getImageUrl, IMAGE_PLACEHOLDER } from "../services/api";
+import { getRecipes, getRecipeCountries, saveRecipe, getImageUrl, IMAGE_PLACEHOLDER } from "../services/api";
 
 function Home() {
   const { t } = useTranslation();
@@ -14,6 +14,8 @@ function Home() {
 
   const [recipes, setRecipes] = useState([]);
   const [search, setSearch] = useState("");
+  const [countries, setCountries] = useState([]);
+  const [selectedCountry, setSelectedCountry] = useState("all");
   const [savingId, setSavingId] = useState(null);
   const [savedIds, setSavedIds] = useState(new Set());
   const [loading, setLoading] = useState(true);
@@ -24,8 +26,9 @@ function Home() {
   useEffect(() => {
     const loadRecipes = async () => {
       try {
-        const data = await getRecipes();
+        const [data, countryData] = await Promise.all([getRecipes(), getRecipeCountries()]);
         setRecipes(data);
+        setCountries(Array.isArray(countryData) ? countryData : []);
       } catch (err) {
         console.log(err);
       } finally {
@@ -57,9 +60,19 @@ function Home() {
     }
   };
 
-  const filtered = search
-    ? recipes.filter((r) => r.name?.toLowerCase().includes(search.toLowerCase()))
-    : recipes;
+  const filtered = recipes.filter((r) => {
+    const matchSearch = search ? r.name?.toLowerCase().includes(search.toLowerCase()) : true;
+    const recipeCountry = r.country || "International";
+    const matchCountry = selectedCountry === "all" ? true : recipeCountry === selectedCountry;
+    return matchSearch && matchCountry;
+  });
+
+  const groupedByCountry = filtered.reduce((acc, recipe) => {
+    const country = recipe.country || "International";
+    if (!acc[country]) acc[country] = [];
+    acc[country].push(recipe);
+    return acc;
+  }, {});
 
   const renderSkeletonCard = (i) => (
     <div className="col-md-4 mb-4" key={`skeleton-${i}`}>
@@ -116,10 +129,10 @@ function Home() {
             <h5 style={{ fontSize: 17, marginBottom: 8 }}>{r.name}</h5>
             <p className="text-muted mb-3 d-flex align-items-center gap-3" style={{ fontSize: 13.5 }}>
               {r.calories && (
-                <span><i className="bi bi-fire me-1" aria-hidden="true"></i>{r.calories} kcal</span>
+                <span><i className="bi bi-fire me-1" aria-hidden="true"></i>{t("home.calories", { count: r.calories })}</span>
               )}
               {r.preparation_time && (
-                <span><i className="bi bi-clock me-1" aria-hidden="true"></i>{r.preparation_time} min</span>
+                <span><i className="bi bi-clock me-1" aria-hidden="true"></i>{t("home.prepTime", { count: r.preparation_time })}</span>
               )}
             </p>
 
@@ -155,15 +168,45 @@ function Home() {
             aria-label={t("home.searchLabel")}
           />
         </div>
+
+        <div style={{ minWidth: 220 }}>
+          <label className="form-label mb-1" style={{ fontSize: 12.5 }}>{t("home.countryFilterLabel", "Country")}</label>
+          <select
+            className="form-select"
+            value={selectedCountry}
+            onChange={(e) => setSelectedCountry(e.target.value)}
+          >
+            <option value="all">{t("home.countryFilterAll", "All countries")}</option>
+            {countries.map((c) => (
+              <option key={c.country} value={c.country}>
+                {c.country} ({c.total})
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {loading ? (
         <div className="row">{[0, 1, 2, 3, 4, 5].map(renderSkeletonCard)}</div>
-      ) : search ? (
+      ) : search || selectedCountry !== "all" ? (
         filtered.length === 0 ? (
-          <p className="text-muted">{t("home.noMatch", { query: search })}</p>
+          <p className="text-muted">
+            {search
+              ? t("home.noMatch", { query: search })
+              : t("home.noCountryMatch", "No recipes found for this country.")}
+          </p>
         ) : (
-          <div className="row">{filtered.map(renderCard)}</div>
+          <>
+            {Object.entries(groupedByCountry).map(([country, items]) => (
+              <div key={country} className="mb-4">
+                <div className="d-flex align-items-center gap-2 mb-3">
+                  <span className="badge-soft badge-soft--neutral" style={{ background: "#fff" }}>{country}</span>
+                  <small className="text-muted">{items.length}</small>
+                </div>
+                <div className="row">{items.map(renderCard)}</div>
+              </div>
+            ))}
+          </>
         )
       ) : (
         SECTIONS.map((section) => {

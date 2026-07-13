@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { getRestaurants } from "../services/api";
 import RestaurantCard from "../components/RestaurantCard";
 import { haversineKm } from "../utils/geo";
 
 export default function Restaurant() {
+  const { t } = useTranslation();
   const [restaurants, setRestaurants] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -51,10 +53,10 @@ export default function Restaurant() {
     <div>
       <div className="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-3">
         <div>
-          <span className="eyebrow mb-2 d-block">Restaurants</span>
-          <h1 className="page-title mb-1">Restaurants near you</h1>
+          <span className="eyebrow mb-2 d-block">{t("restaurantsPage.eyebrow")}</span>
+          <h1 className="page-title mb-1">{t("restaurantsPage.title")}</h1>
           <p className="text-muted mb-0">
-            {loading ? "Loading…" : `${restaurants.length} restaurant${restaurants.length === 1 ? "" : "s"} on the platform`}
+            {loading ? t("common.loading") : t("restaurantsPage.count", { count: restaurants.length })}
           </p>
         </div>
 
@@ -63,10 +65,10 @@ export default function Restaurant() {
           <input
             type="text"  
             className="form-control"
-            placeholder="Search by name..."
+            placeholder={t("restaurantsPage.searchPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            aria-label="Search restaurants"
+            aria-label={t("restaurantsPage.searchLabel")}
           />
         </div>
       </div>
@@ -74,7 +76,7 @@ export default function Restaurant() {
       {loading ? (
         <div className="row">{[0, 1, 2, 3, 4, 5].map(renderSkeletonCard)}</div>
       ) : filtered.length === 0 ? (
-        <p className="text-muted">No restaurants match your search.</p>
+        <p className="text-muted">{t("restaurantsPage.noMatch")}</p>
       ) : (
         <div className="row">
           {filtered.map((r, i) => {

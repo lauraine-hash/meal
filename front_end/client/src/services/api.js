@@ -77,6 +77,7 @@ export const resetPassword = ({ email, code, newPassword }) =>
    RECIPES
 ========================================================= */
 export const getRecipes = (params) => API.get("/recipes", { params }).then((r) => r.data);
+export const getRecipeCountries = () => API.get("/recipes/by-country").then((r) => r.data);
 export const getRecipeById = (id) => API.get(`/recipes/${id}`).then((r) => r.data);
 
 /* =========================================================

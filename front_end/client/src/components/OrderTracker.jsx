@@ -2,22 +2,25 @@
 // "delivered". Unlike PotStatus (a single compact badge used everywhere),
 // this is the customer-facing detail view that actually shows progress -
 // which step is done, which is active, and which are still ahead.
-const STEPS = [
-  { key: "pending", label: "Placed", icon: "bi-receipt" },
-  { key: "accepted", label: "Accepted", icon: "bi-check2-circle" },
-  { key: "preparing", label: "Preparing", icon: "bi-egg-fried" },
-  { key: "delivering", label: "On the way", icon: "bi-bicycle" },
-  { key: "completed", label: "Delivered", icon: "bi-box-seam" },
-];
+import { useTranslation } from "react-i18next";
 
-const STEP_INDEX = STEPS.reduce((acc, s, i) => ({ ...acc, [s.key]: i }), {});
+const STEP_KEYS = ["pending", "accepted", "preparing", "delivering", "completed"];
+const STEP_INDEX = STEP_KEYS.reduce((acc, key, i) => ({ ...acc, [key]: i }), {});
 
 export default function OrderTracker({ status, deliveryConfirmedBy }) {
+  const { t } = useTranslation();
+  const steps = [
+    { key: "pending", label: t("orderTracker.placed"), icon: "bi-receipt" },
+    { key: "accepted", label: t("orderTracker.accepted"), icon: "bi-check2-circle" },
+    { key: "preparing", label: t("orderTracker.preparing"), icon: "bi-egg-fried" },
+    { key: "delivering", label: t("orderTracker.onTheWay"), icon: "bi-bicycle" },
+    { key: "completed", label: t("orderTracker.delivered"), icon: "bi-box-seam" },
+  ];
   if (status === "cancelled") {
     return (
       <div className="order-tracker order-tracker--cancelled">
         <i className="bi bi-x-circle-fill" aria-hidden="true"></i>
-        <span>This order was cancelled.</span>
+        <span>{t("orderTracker.cancelled")}</span>
       </div>
     );
   }
@@ -26,7 +29,7 @@ export default function OrderTracker({ status, deliveryConfirmedBy }) {
 
   return (
     <div className="order-tracker">
-      {STEPS.map((step, i) => {
+      {steps.map((step, i) => {
         const state =
           i < currentIndex ? "done" : i === currentIndex ? "active" : "upcoming";
 
@@ -36,7 +39,7 @@ export default function OrderTracker({ status, deliveryConfirmedBy }) {
               <i className={`bi ${state === "done" ? "bi-check-lg" : step.icon}`} aria-hidden="true"></i>
             </div>
             <span className="order-tracker__label">{step.label}</span>
-            {i < STEPS.length - 1 && <div className="order-tracker__connector" />}
+            {i < steps.length - 1 && <div className="order-tracker__connector" />}
           </div>
         );
       })}
@@ -45,8 +48,8 @@ export default function OrderTracker({ status, deliveryConfirmedBy }) {
         <div className="order-tracker__footnote">
           <i className="bi bi-patch-check-fill" aria-hidden="true"></i>
           {deliveryConfirmedBy === "customer"
-            ? "You confirmed you received this order."
-            : "Marked delivered by the restaurant."}
+            ? t("orderTracker.confirmedByCustomer")
+            : t("orderTracker.markedDelivered")}
         </div>
       )}
     </div>

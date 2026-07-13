@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { getRecipeById, saveRecipe, getImageUrl } from "../services/api";
 import heroBg from "../assets/backgrounds/stew-bowl.webp";
 
 function Recieptdetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [selectedIngredient, setSelectedIngredient] = useState(null);
   const [saved, setSaved] = useState(false);
@@ -70,9 +72,9 @@ function Recieptdetail() {
   const steps = rawSteps.length > 1 ? rawSteps : rawSteps;
 
   const nutritionStats = [
-    { icon: "bi-fire", label: "Calories", value: recipe?.calories ? `${recipe.calories} kcal` : null },
-    { icon: "bi-clock", label: "Prep time", value: recipe?.preparation_time ? `${recipe.preparation_time} min` : null },
-    { icon: "bi-bar-chart", label: "Difficulty", value: recipe?.difficulty || null },
+    { icon: "bi-fire", label: t("recipeDetail.calories"), value: recipe?.calories ? t("home.calories", { count: recipe.calories }) : null },
+    { icon: "bi-clock", label: t("recipeDetail.prepTime"), value: recipe?.preparation_time ? t("home.prepTime", { count: recipe.preparation_time }) : null },
+    { icon: "bi-bar-chart", label: t("recipeDetail.difficulty"), value: recipe?.difficulty || null },
   ].filter((s) => s.value);
 
   return (
@@ -83,7 +85,7 @@ function Recieptdetail() {
         style={{ fontSize: 13.5, fontWeight: 600, color: "var(--muted)", textDecoration: "none" }}
       >
         <i className="bi bi-arrow-left" aria-hidden="true"></i>
-        Back to recipes
+        {t("recipeDetail.backToRecipes")}
       </Link>
 
       {/* HERO */}
@@ -97,13 +99,13 @@ function Recieptdetail() {
         }}
       >
         <span className="eyebrow" style={{ color: "var(--palmwine)", marginBottom: 10 }}>
-          {recipe?.categories || "Recipe"}
+          {recipe?.categories || t("recipeDetail.defaultCategory")}
         </span>
         <h1 style={{ color: "#fff", fontSize: 34, marginTop: 8, marginBottom: 0 }}>{recipe?.name}</h1>
 
         <div className="d-flex gap-4 flex-wrap mt-3" style={{ color: "rgba(255,255,255,0.85)", fontSize: 14.5 }}>
-          {recipe?.calories && <span><i className="bi bi-fire me-1" aria-hidden="true"></i>{recipe.calories} kcal</span>}
-          {recipe?.preparation_time && <span><i className="bi bi-clock me-1" aria-hidden="true"></i>{recipe.preparation_time} min</span>}
+          {recipe?.calories && <span><i className="bi bi-fire me-1" aria-hidden="true"></i>{t("home.calories", { count: recipe.calories })}</span>}
+          {recipe?.preparation_time && <span><i className="bi bi-clock me-1" aria-hidden="true"></i>{t("home.prepTime", { count: recipe.preparation_time })}</span>}
           {recipe?.difficulty && <span><i className="bi bi-bar-chart me-1" aria-hidden="true"></i>{recipe.difficulty}</span>}
         </div>
 
@@ -113,7 +115,7 @@ function Recieptdetail() {
           onClick={handleSave}
         >
           <i className={`bi ${saved ? "bi-check-circle" : "bi-heart"} me-2`} aria-hidden="true"></i>
-          {saved ? "Saved" : saving ? "Saving..." : "Save this recipe"}
+          {saved ? t("home.saved") : saving ? t("common.saving") : t("recipeDetail.saveThisRecipe")}
         </button>
       </div>
 
@@ -144,7 +146,7 @@ function Recieptdetail() {
             height="420"
             style={{ display: "block", border: "none" }}
             src={`https://www.youtube.com/embed/${recipe.youtube_id}`}
-            title="recipe video"
+            title={t("recipeDetail.recipeVideoTitle")}
             allowFullScreen
           />
         </div>
@@ -152,7 +154,7 @@ function Recieptdetail() {
 
       {/* PREPARATION STEPS */}
       <div className="mb-4">
-        <h3 className="page-title mb-3" style={{ fontSize: 19 }}>Preparation steps</h3>
+        <h3 className="page-title mb-3" style={{ fontSize: 19 }}>{t("recipeDetail.prepStepsTitle")}</h3>
 
         {steps.length > 0 ? (
           <div className="d-flex flex-column gap-3">
@@ -173,14 +175,14 @@ function Recieptdetail() {
           </div>
         ) : (
           <div className="card-soft">
-            <p className="text-muted mb-0" style={{ fontSize: 14 }}>No preparation steps listed for this recipe.</p>
+            <p className="text-muted mb-0" style={{ fontSize: 14 }}>{t("recipeDetail.noStepsListed")}</p>
           </div>
         )}
       </div>
 
       {/* INGREDIENTS */}
       <div className="card-soft mb-4">
-        <h3 className="page-title" style={{ fontSize: 19 }}>Ingredients</h3>
+        <h3 className="page-title" style={{ fontSize: 19 }}>{t("addRecipe.ingredients")}</h3>
 
         {ingredients?.length ? (
           <div className="row">
@@ -204,7 +206,7 @@ function Recieptdetail() {
             ))}
           </div>
         ) : (
-          <p className="text-muted mb-0" style={{ fontSize: 14 }}>No ingredients listed for this recipe.</p>
+          <p className="text-muted mb-0" style={{ fontSize: 14 }}>{t("recipeDetail.noIngredientsListed")}</p>
         )}
       </div>
 
@@ -216,11 +218,11 @@ function Recieptdetail() {
 
             <img src={getImageUrl(selectedIngredient.image)} className="modal-image" alt={selectedIngredient.name} />
 
-            <p className="mb-1" style={{ fontWeight: 600, fontSize: 13.5 }}>Benefit</p>
+            <p className="mb-1" style={{ fontWeight: 600, fontSize: 13.5 }}>{t("recipeDetail.benefit")}</p>
             <p className="text-muted">{selectedIngredient.benefits}</p>
 
             <button className="close-btn" onClick={() => setSelectedIngredient(null)}>
-              Close
+              {t("mobileMoney.close")}
             </button>
           </div>
         </div>

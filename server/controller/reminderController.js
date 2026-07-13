@@ -15,13 +15,22 @@ const reminderController = {
   // PUT /api/reminders   { enabled, breakfast_time, lunch_time, dinner_time }
   async updatePreferences(req, res) {
     try {
-      const { enabled, breakfast_time, lunch_time, dinner_time } = req.body;
+      const {
+        enabled,
+        breakfast_time,
+        lunch_time,
+        dinner_time,
+        recommendation_notifications_enabled,
+        email_notifications_enabled,
+      } = req.body;
 
       await AuthModel.updateReminderPreferences(req.user.id, {
         enabled,
         breakfast_time,
         lunch_time,
         dinner_time,
+        recommendation_notifications_enabled,
+        email_notifications_enabled,
       });
 
       return res.status(200).json({ success: true, message: "Reminder preferences updated" });

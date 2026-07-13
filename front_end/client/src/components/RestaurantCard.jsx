@@ -1,8 +1,10 @@
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { getImageUrl, IMAGE_PLACEHOLDER } from "../services/api";
 
 export default function RestaurantCard({ restaurant, distanceKm }) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const isOpen = restaurant.status ? restaurant.status !== "closed" : true;
 
   return (
@@ -20,7 +22,7 @@ export default function RestaurantCard({ restaurant, distanceKm }) {
         />
         <span className={`badge-soft ${isOpen ? "badge-soft--open" : "badge-soft--closed"}`} style={{ position: "absolute", top: 12, left: 12, background: "#fff" }}>
           <i className={`bi ${isOpen ? "bi-check-circle-fill" : "bi-x-circle-fill"}`} aria-hidden="true"></i>
-          {isOpen ? "Open" : "Closed"}
+          {isOpen ? t("restaurantCard.open") : t("restaurantCard.closed")}
         </span>
       </div>
 
@@ -56,7 +58,7 @@ export default function RestaurantCard({ restaurant, distanceKm }) {
           className="btn btn-outline-soft btn-ripple w-100"
           onClick={(e) => { e.stopPropagation(); navigate(`/restaurant/${restaurant.id}`); }}
         >
-          View Menu
+          {t("restaurantCard.viewMenu")}
         </button>
       </div>
     </div>

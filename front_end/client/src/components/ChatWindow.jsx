@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-
-const SUGGESTED_PROMPTS = [
-  "Plan my meals for today — I'll share my budget and goal",
-  "I have diabetes, help me plan low-sugar meals",
-  "I want to lose weight on a tight budget",
-  "What's a balanced breakfast using local foods?",
-];
+import { useTranslation } from "react-i18next";
 
 function formatTime(timestamp) {
   if (!timestamp) return "";
@@ -15,9 +9,16 @@ function formatTime(timestamp) {
 }
 
 const ChatWindow = ({ messages, onSend, onDelete, loading }) => {
+  const { t } = useTranslation();
   const [message, setMessage] = useState("");
   const [hoveredId, setHoveredId] = useState(null);
   const scrollRef = useRef(null);
+  const suggestedPrompts = [
+    t("chat.suggestion1"),
+    t("chat.suggestion2"),
+    t("chat.suggestion3"),
+    t("chat.suggestion4"),
+  ];
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -52,7 +53,7 @@ const ChatWindow = ({ messages, onSend, onDelete, loading }) => {
         }}
       >
         <i className="bi bi-info-circle" aria-hidden="true"></i>
-        General nutrition guidance only - not a substitute for advice from a doctor or registered dietitian.
+        {t("chat.disclaimer")}
       </div>
 
       {/* MESSAGES */}
@@ -70,15 +71,13 @@ const ChatWindow = ({ messages, onSend, onDelete, loading }) => {
             <div className="icon-badge" style={{ background: "var(--cassava)", color: "#fff", width: 56, height: 56 }}>
               <i className="bi bi-heart-pulse" aria-hidden="true"></i>
             </div>
-            <p className="fw-semibold mb-1" style={{ fontSize: 15 }}>Let's build your meal plan</p>
+            <p className="fw-semibold mb-1" style={{ fontSize: 15 }}>{t("chat.emptyTitle")}</p>
             <p className="text-muted mb-3" style={{ fontSize: 13.5, maxWidth: 360 }}>
-              Share your location, budget, health condition, and goal, and I'll put
-              together breakfast, lunch, dinner, and snacks that fit — with a reason
-              for each pick.
+              {t("chat.emptyText")}
             </p>
 
             <div className="d-flex flex-wrap justify-content-center gap-2" style={{ maxWidth: 480 }}>
-              {SUGGESTED_PROMPTS.map((prompt) => (
+              {suggestedPrompts.map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
@@ -142,8 +141,8 @@ const ChatWindow = ({ messages, onSend, onDelete, loading }) => {
                           onClick={() => onDelete(msg.id)}
                           className="btn p-0"
                           style={{ fontSize: 11, color: "var(--muted)", lineHeight: 1, background: "none", border: "none" }}
-                          title="Delete message"
-                          aria-label="Delete message"
+                          title={t("chat.deleteMessage")}
+                          aria-label={t("chat.deleteMessage")}
                         >
                           <i className="bi bi-trash3" aria-hidden="true"></i>
                         </button>
@@ -183,7 +182,7 @@ const ChatWindow = ({ messages, onSend, onDelete, loading }) => {
                 <div
                   className="p-3 d-flex gap-1 align-items-center"
                   style={{ borderRadius: "var(--radius-md)", background: "#fff", border: "1px solid var(--line)" }}
-                  aria-label="AI is typing"
+                  aria-label={t("chat.typing")}
                 >
                   <span className="typing-dot" />
                   <span className="typing-dot" />
@@ -201,15 +200,15 @@ const ChatWindow = ({ messages, onSend, onDelete, loading }) => {
           <input
             type="text"
             className="form-control"
-            placeholder="Ask about a meal, ingredient, or nutrition goal..."
+            placeholder={t("chat.inputPlaceholder")}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             disabled={loading}
-            aria-label="Message the AI nutritionist"
+            aria-label={t("chat.inputAria")}
           />
 
           <button className="btn btn-pepper btn-ripple" disabled={loading || !message.trim()}>
-            {loading ? "Sending..." : "Send"}
+            {loading ? t("chat.sending") : t("chat.send")}
           </button>
         </form>
       </div>

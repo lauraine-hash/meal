@@ -1,5 +1,36 @@
 const pool = require("../config/db");
 
+const PROFILE_COLUMNS_BASE = `
+  id, username, email, phone, role, status, created_at,
+  ai_subscribed, ai_subscription_expires_at,
+  owner_subscribed, owner_subscription_expires_at,
+  reminders_enabled, breakfast_time, lunch_time, dinner_time
+`;
+
+const PROFILE_COLUMNS_EXTENDED = `
+  ${PROFILE_COLUMNS_BASE},
+  preferred_language,
+  recommendation_notifications_enabled,
+  email_notifications_enabled,
+  location_country,
+  location_region,
+  location_city,
+  age,
+  gender,
+  height_cm,
+  weight_kg,
+  activity_level,
+  diet_type,
+  allergies,
+  intolerances,
+  medical_conditions,
+  deficiencies,
+  nutrition_goal,
+  budget_level,
+  food_preferences,
+  disliked_foods
+`;
+
 const AuthModel = {
   // ---- basic auth ----
   async findUserByEmail(email) {
@@ -35,42 +66,169 @@ const AuthModel = {
 
   // ---- profile ----
   async getProfile(userId) {
-    const [rows] = await pool.query(
-      `SELECT id, username, email, phone, role, status, created_at,
-              ai_subscribed, ai_subscription_expires_at,
-              owner_subscribed, owner_subscription_expires_at,
-              reminders_enabled, breakfast_time, lunch_time, dinner_time
-       FROM users WHERE id = ?`,
-      [userId]
-    );
-    return rows[0] || null;
+    try {
+      const [rows] = await pool.query(
+        `SELECT ${PROFILE_COLUMNS_EXTENDED} FROM users WHERE id = ?`,
+        [userId]
+      );
+      return rows[0] || null;
+    } catch (error) {
+      if (error.code !== "ER_BAD_FIELD_ERROR") throw error;
+      const [rows] = await pool.query(
+        `SELECT ${PROFILE_COLUMNS_BASE} FROM users WHERE id = ?`,
+        [userId]
+      );
+      return rows[0] || null;
+    }
   },
 
-  async updateProfile(userId, { username, email, phone }) {
-    const [result] = await pool.query(
-      "UPDATE users SET username = ?, email = ?, phone = ? WHERE id = ?",
-      [username, email, phone || "", userId]
-    );
-    return result.affectedRows > 0;
+  async updateProfile(userId, profile) {
+    const {
+      username,
+      email,
+      phone,
+      preferred_language,
+      recommendation_notifications_enabled,
+      email_notifications_enabled,
+      location_country,
+      location_region,
+      location_city,
+      age,
+      gender,
+      height_cm,
+      weight_kg,
+      activity_level,
+      diet_type,
+      allergies,
+      intolerances,
+      medical_conditions,
+      deficiencies,
+      nutrition_goal,
+      budget_level,
+      food_preferences,
+      disliked_foods,
+    } = profile;
+
+    try {
+      const [result] = await pool.query(
+        `UPDATE users
+         SET username = ?,
+             email = ?,
+             phone = ?,
+             preferred_language = ?,
+             recommendation_notifications_enabled = ?,
+             email_notifications_enabled = ?,
+             location_country = ?,
+             location_region = ?,
+             location_city = ?,
+             age = ?,
+             gender = ?,
+             height_cm = ?,
+             weight_kg = ?,
+             activity_level = ?,
+             diet_type = ?,
+             allergies = ?,
+             intolerances = ?,
+             medical_conditions = ?,
+             deficiencies = ?,
+             nutrition_goal = ?,
+             budget_level = ?,
+             food_preferences = ?,
+             disliked_foods = ?
+         WHERE id = ?`,
+        [
+          username,
+          email,
+          phone || "",
+          preferred_language || null,
+          recommendation_notifications_enabled == null ? 1 : recommendation_notifications_enabled ? 1 : 0,
+          email_notifications_enabled == null ? 1 : email_notifications_enabled ? 1 : 0,
+          location_country || null,
+          location_region || null,
+          location_city || null,
+          age || null,
+          gender || null,
+          height_cm || null,
+          weight_kg || null,
+          activity_level || null,
+          diet_type || null,
+          allergies || null,
+          intolerances || null,
+          medical_conditions || null,
+          deficiencies || null,
+          nutrition_goal || null,
+          budget_level || null,
+          food_preferences || null,
+          disliked_foods || null,
+          userId,
+        ]
+      );
+      return result.affectedRows > 0;
+    } catch (error) {
+      if (error.code !== "ER_BAD_FIELD_ERROR") throw error;
+
+      const [result] = await pool.query(
+        "UPDATE users SET username = ?, email = ?, phone = ? WHERE id = ?",
+        [username, email, phone || "", userId]
+      );
+      return result.affectedRows > 0;
+    }
   },
 
   // ---- reminders ----
   async getReminderPreferences(userId) {
-    const [rows] = await pool.query(
-      "SELECT reminders_enabled, breakfast_time, lunch_time, dinner_time FROM users WHERE id = ?",
-      [userId]
-    );
-    return rows[0] || null;
+    try {
+      const [rows] = await pool.query(
+        `SELECT reminders_enabled, breakfast_time, lunch_time, dinner_time,
+                recommendation_notifications_enabled, email_notifications_enabled,
+                preferred_language, diet_type, nutrition_goal, food_preferences
+         FROM users WHERE id = ?`,
+        [userId]
+      );
+      return rows[0] || null;
+    } catch (error) {
+      if (error.code !== "ER_BAD_FIELD_ERROR") throw error;
+      const [rows] = await pool.query(
+        "SELECT reminders_enabled, breakfast_time, lunch_time, dinner_time FROM users WHERE id = ?",
+        [userId]
+      );
+      return rows[0] || null;
+    }
   },
 
-  async updateReminderPreferences(userId, { enabled, breakfast_time, lunch_time, dinner_time }) {
-    const [result] = await pool.query(
-      `UPDATE users
-       SET reminders_enabled = ?, breakfast_time = ?, lunch_time = ?, dinner_time = ?
-       WHERE id = ?`,
-      [enabled ? 1 : 0, breakfast_time || null, lunch_time || null, dinner_time || null, userId]
-    );
-    return result.affectedRows > 0;
+  async updateReminderPreferences(userId, { enabled, breakfast_time, lunch_time, dinner_time, recommendation_notifications_enabled, email_notifications_enabled }) {
+    try {
+      const [result] = await pool.query(
+        `UPDATE users
+         SET reminders_enabled = ?,
+             breakfast_time = ?,
+             lunch_time = ?,
+             dinner_time = ?,
+             recommendation_notifications_enabled = ?,
+             email_notifications_enabled = ?
+         WHERE id = ?`,
+        [
+          enabled ? 1 : 0,
+          breakfast_time || null,
+          lunch_time || null,
+          dinner_time || null,
+          recommendation_notifications_enabled == null ? 1 : recommendation_notifications_enabled ? 1 : 0,
+          email_notifications_enabled == null ? 1 : email_notifications_enabled ? 1 : 0,
+          userId,
+        ]
+      );
+      return result.affectedRows > 0;
+    } catch (error) {
+      if (error.code !== "ER_BAD_FIELD_ERROR") throw error;
+
+      const [result] = await pool.query(
+        `UPDATE users
+         SET reminders_enabled = ?, breakfast_time = ?, lunch_time = ?, dinner_time = ?
+         WHERE id = ?`,
+        [enabled ? 1 : 0, breakfast_time || null, lunch_time || null, dinner_time || null, userId]
+      );
+      return result.affectedRows > 0;
+    }
   },
 
   async getUsersForMealReminder(column, currentHHMM) {
@@ -79,13 +237,41 @@ const AuthModel = {
     const allowedColumns = ["breakfast_time", "lunch_time", "dinner_time"];
     if (!allowedColumns.includes(column)) return [];
 
-    const [rows] = await pool.query(
-      `SELECT id, username, email FROM users
-       WHERE reminders_enabled = 1
-       AND TIME_FORMAT(${column}, '%H:%i') = ?`,
-      [currentHHMM]
-    );
-    return rows;
+    try {
+      const [rows] = await pool.query(
+        `SELECT id, username, email,
+                preferred_language,
+                recommendation_notifications_enabled,
+                email_notifications_enabled,
+                location_country,
+                location_region,
+                location_city,
+                diet_type,
+                allergies,
+                intolerances,
+                medical_conditions,
+                deficiencies,
+                nutrition_goal,
+                budget_level,
+                food_preferences,
+                disliked_foods
+         FROM users
+         WHERE reminders_enabled = 1
+         AND COALESCE(recommendation_notifications_enabled, 1) = 1
+         AND TIME_FORMAT(${column}, '%H:%i') = ?`,
+        [currentHHMM]
+      );
+      return rows;
+    } catch (error) {
+      if (error.code !== "ER_BAD_FIELD_ERROR") throw error;
+      const [rows] = await pool.query(
+        `SELECT id, username, email FROM users
+         WHERE reminders_enabled = 1
+         AND TIME_FORMAT(${column}, '%H:%i') = ?`,
+        [currentHHMM]
+      );
+      return rows;
+    }
   },
 
   // ---- AI subscription ----

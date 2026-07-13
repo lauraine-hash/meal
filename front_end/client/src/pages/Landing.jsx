@@ -172,9 +172,9 @@ export default function Landing() {
                     <div style={{ padding: 16 }}>
                       <h5 style={{ fontSize: 16.5, color: "var(--ink)", marginBottom: 6 }}>{r.name}</h5>
                       <p className="text-muted mb-0" style={{ fontSize: 13.5 }}>
-                        {r.calories ? `${r.calories} kcal` : ""}
+                        {r.calories ? t("home.calories", { count: r.calories }) : ""}
                         {r.calories && r.preparation_time ? " · " : ""}
-                        {r.preparation_time ? `${r.preparation_time} min` : ""}
+                        {r.preparation_time ? t("home.prepTime", { count: r.preparation_time }) : ""}
                       </p>
                     </div>
                   </Link>
@@ -298,7 +298,7 @@ export default function Landing() {
             <div className="stat-strip__label">{t("landing.statRestaurants")}</div>
           </div>
           <div className="stat-strip__item">
-            <div className="stat-strip__value">25km</div>
+            <div className="stat-strip__value">{t("landing.statRadiusValue", { radius: 25 })}</div>
             <div className="stat-strip__label">{t("landing.statRadius")}</div>
           </div>
           <div className="stat-strip__item">

@@ -5,6 +5,31 @@ const { getNutritionistReply } = require("../config/aiClient");
 const FREE_QUESTION_LIMIT = 3;
 const SUBSCRIPTION_PRICE_FCFA = 5000;
 
+function buildProfileContext(profile) {
+  if (!profile) return "";
+
+  const lines = [
+    "User profile context (if missing, ask clarifying questions before recommendations):",
+    `- Location: ${[profile.location_city, profile.location_region, profile.location_country].filter(Boolean).join(", ") || "unknown"}`,
+    `- Age: ${profile.age || "unknown"}`,
+    `- Gender: ${profile.gender || "unknown"}`,
+    `- Height (cm): ${profile.height_cm || "unknown"}`,
+    `- Weight (kg): ${profile.weight_kg || "unknown"}`,
+    `- Activity level: ${profile.activity_level || "unknown"}`,
+    `- Diet type: ${profile.diet_type || "unknown"}`,
+    `- Allergies: ${profile.allergies || "none provided"}`,
+    `- Intolerances: ${profile.intolerances || "none provided"}`,
+    `- Medical conditions: ${profile.medical_conditions || "none provided"}`,
+    `- Deficiencies: ${profile.deficiencies || "none provided"}`,
+    `- Goal: ${profile.nutrition_goal || "unknown"}`,
+    `- Budget: ${profile.budget_level || "unknown"}`,
+    `- Food preferences: ${profile.food_preferences || "none provided"}`,
+    `- Foods refused: ${profile.disliked_foods || "none provided"}`,
+  ];
+
+  return lines.join("\n");
+}
+
 const PAYWALL_MESSAGE = {
   en: (limit, price) =>
     `You've used your ${limit} free questions. Subscribe for ${price} FCFA to keep chatting with the AI Assistant.`,
@@ -37,7 +62,10 @@ const aiChatController = {
     try {
       const userId = req.user.id;
       const { message, lang } = req.body;
-      const safeLang = lang === "fr" ? "fr" : "en";
+      const profile = await AuthModel.getProfile(userId);
+      const preferredLang = profile?.preferred_language;
+      const normalizedLang = lang || preferredLang;
+      const safeLang = normalizedLang === "fr" ? "fr" : normalizedLang === "es" ? "es" : "en";
 
       if (!message) {
         return res.status(400).json({
@@ -69,12 +97,14 @@ const aiChatController = {
       let aiReply;
       try {
         const history = await AiChatModel.getMessages(userId);
-        aiReply = await getNutritionistReply(history, 1, safeLang);
+        aiReply = await getNutritionistReply(history, safeLang, buildProfileContext(profile));
       } catch (aiError) {
         console.error("AI reply error:", aiError?.response?.data || aiError.message || aiError);
         aiReply =
           safeLang === "fr"
             ? "Désolé, je rencontre un problème pour répondre en ce moment - veuillez réessayer dans un instant."
+            : safeLang === "es"
+              ? "Lo siento, tengo un problema para responder ahora mismo. Intenta de nuevo en un momento."
             : "Sorry, I'm having trouble answering right now - please try again in a moment.";
       }
 

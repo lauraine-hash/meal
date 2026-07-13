@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import L from "leaflet";
+import { useTranslation } from "react-i18next";
 import OwnerSidebar from "../components/OwnerSidebar";
 import TopNavbar from "../components/TopNavbar";
 import {
@@ -38,6 +39,7 @@ function LocationPicker({ position, onPick }) {
 }
 
 export default function ManageRestaurant() {
+  const { t } = useTranslation();
   const [restaurant, setRestaurant] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [coords, setCoords] = useState(null); // { lat, lng } or null until set
@@ -101,17 +103,17 @@ export default function ManageRestaurant() {
 
       if (restaurant) {
         await updateRestaurant(restaurant.id, fd);
-        setMessage({ type: "success", text: "Restaurant updated." });
+        setMessage({ type: "success", text: t("manageRestaurant.updated") });
       } else {
         const res = await createRestaurant(fd);
         setRestaurant({ id: res?.data?.id, ...form, latitude: coords?.lat, longitude: coords?.lng });
-        setMessage({ type: "success", text: "Restaurant created." });
+        setMessage({ type: "success", text: t("manageRestaurant.created") });
       }
     } catch (error) {
       console.error(error);
       setMessage({
         type: "error",
-        text: error?.response?.data?.message || "Failed to save restaurant.",
+        text: error?.response?.data?.message || t("manageRestaurant.saveError"),
       });
     } finally {
       setSaving(false);
@@ -162,11 +164,11 @@ export default function ManageRestaurant() {
 
   return layout(
     <div style={{ maxWidth: 700 }} className="fade-in">
-      <span className="eyebrow mb-2 d-block">Your business</span>
-      <h1 className="page-title mb-4">{restaurant ? "Edit Restaurant" : "Create Your Restaurant"}</h1>
+      <span className="eyebrow mb-2 d-block">{t("manageRestaurant.eyebrow")}</span>
+      <h1 className="page-title mb-4">{restaurant ? t("manageRestaurant.editTitle") : t("manageRestaurant.createTitle")}</h1>
 
       <form onSubmit={handleSave} className="card-soft">
-        <label className="form-label">Name</label>
+        <label className="form-label">{t("forms.name")}</label>
         <input
           className="form-control mb-3"
           name="name"
@@ -175,7 +177,7 @@ export default function ManageRestaurant() {
           required
         />
 
-        <label className="form-label">Description</label>
+        <label className="form-label">{t("forms.description")}</label>
         <textarea
           className="form-control mb-3"
           name="description"
@@ -184,7 +186,7 @@ export default function ManageRestaurant() {
           onChange={handleChange}
         />
 
-        <label className="form-label">Address</label>
+        <label className="form-label">{t("manageRestaurant.address")}</label>
         <input
           className="form-control mb-3"
           name="address"
@@ -192,7 +194,7 @@ export default function ManageRestaurant() {
           onChange={handleChange}
         />
 
-        <label className="form-label">Phone</label>
+        <label className="form-label">{t("forms.phone")}</label>
         <input
           className="form-control mb-3"
           name="phone"
@@ -202,7 +204,7 @@ export default function ManageRestaurant() {
 
         <div className="mb-3">
           <div className="d-flex justify-content-between align-items-center mb-2">
-            <label className="form-label mb-0">Location</label>
+            <label className="form-label mb-0">{t("manageRestaurant.location")}</label>
             <button
               type="button"
               className="btn btn-outline-soft btn-sm"
@@ -214,11 +216,11 @@ export default function ManageRestaurant() {
                 );
               }}
             >
-              <i className="bi bi-geo-alt me-1" aria-hidden="true"></i>Use my current location
+              <i className="bi bi-geo-alt me-1" aria-hidden="true"></i>{t("cart.useCurrentLocation")}
             </button>
           </div>
           <p className="text-muted mb-2" style={{ fontSize: 12.5 }}>
-            Click on the map to place a pin at your restaurant's exact location. This is what customers use to find you nearby.
+            {t("manageRestaurant.locationHint")}
           </p>
 
           <div style={{ borderRadius: "var(--radius-sm)", overflow: "hidden", border: "1px solid var(--line)" }}>
@@ -243,7 +245,7 @@ export default function ManageRestaurant() {
           )}
         </div>
 
-        <label className="form-label">Main photo</label>
+        <label className="form-label">{t("manageRestaurant.mainPhoto")}</label>
         <input
           type="file"
           accept="image/*"
@@ -253,14 +255,14 @@ export default function ManageRestaurant() {
         {restaurant?.image && !mainImageFile && (
           <img
             src={getImageUrl(restaurant.image)}
-            alt="Current restaurant"
+            alt={t("manageRestaurant.currentRestaurantAlt")}
             className="mb-3"
             style={{ width: 150, height: 110, objectFit: "cover", borderRadius: "var(--radius-sm)" }}
           />
         )}
 
         <button className="btn btn-pepper btn-ripple mt-2" disabled={saving}>
-          {saving ? "Saving..." : restaurant ? "Save changes" : "Create restaurant"}
+          {saving ? t("common.saving") : restaurant ? t("common.saveChanges") : t("manageRestaurant.createButton")}
         </button>
 
         {message && (
@@ -280,7 +282,7 @@ export default function ManageRestaurant() {
 
       {restaurant && (
         <div className="mt-4 card-soft">
-          <h3 className="mb-3" style={{ fontSize: 17 }}>Photo Gallery</h3>
+          <h3 className="mb-3" style={{ fontSize: 17 }}>{t("manageRestaurant.gallery")}</h3>
 
           <div className="d-flex gap-2 mb-3">
             <input
@@ -290,12 +292,12 @@ export default function ManageRestaurant() {
               onChange={(e) => setGalleryFile(e.target.files[0])}
             />
             <button className="btn btn-outline-soft flex-shrink-0" onClick={handleAddGalleryImage} disabled={!galleryFile}>
-              Add photo
+              {t("manageRestaurant.addPhoto")}
             </button>
           </div>
 
           {gallery.length === 0 ? (
-            <p className="text-muted mb-0" style={{ fontSize: 13.5 }}>No gallery photos yet.</p>
+            <p className="text-muted mb-0" style={{ fontSize: 13.5 }}>{t("manageRestaurant.noGallery")}</p>
           ) : (
             <div className="d-flex flex-wrap gap-3">
               {gallery.map((img) => (
@@ -308,8 +310,8 @@ export default function ManageRestaurant() {
                   <button
                     className="gallery-thumb__remove"
                     onClick={() => handleDeleteGalleryImage(img.id)}
-                    aria-label="Delete photo"
-                    title="Delete"
+                    aria-label={t("manageRestaurant.deletePhoto")}
+                    title={t("common.delete")}
                   >
                     <i className="bi bi-trash3" aria-hidden="true"></i>
                   </button>

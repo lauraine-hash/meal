@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import { useCart } from "../context/CartContext";
@@ -29,6 +30,7 @@ function LocationPicker({ position, onPick }) {
 
 export default function Cart() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { restaurantId, restaurantName, items, total, removeItem, updateQuantity, clearCart } = useCart();
   const [error, setError] = useState(null);
   const [deliveryCoords, setDeliveryCoords] = useState(null);
@@ -60,7 +62,7 @@ export default function Cart() {
     }
 
     if (!deliveryCoords) {
-      setError("Please drop a pin on the map for your delivery location.");
+      setError(t("cart.pinRequired"));
       return;
     }
 
@@ -92,10 +94,10 @@ export default function Cart() {
         <div className="icon-badge mx-auto" style={{ background: "var(--pepper-soft)", width: 64, height: 64 }}>
           <i className="bi bi-cart-x" style={{ fontSize: 28, color: "var(--pepper-dark)" }} aria-hidden="true"></i>
         </div>
-        <h4 className="mt-3 mb-2">Your cart is empty</h4>
-        <p className="text-muted mb-4">Browse a restaurant and add some items to get started.</p>
+        <h4 className="mt-3 mb-2">{t("cart.emptyTitle")}</h4>
+        <p className="text-muted mb-4">{t("cart.emptyText")}</p>
         <button className="btn btn-pepper btn-ripple" onClick={() => navigate("/restaurants")}>
-          Browse restaurants
+          {t("cart.browseRestaurants")}
         </button>
       </div>
     );
@@ -103,9 +105,9 @@ export default function Cart() {
 
   return (
     <div style={{ maxWidth: 700, margin: "0 auto" }} className="fade-in">
-      <span className="eyebrow mb-2 d-block">Your order</span>
-      <h1 className="page-title mb-1">Cart</h1>
-      <p className="text-muted mb-4">Ordering from {restaurantName}</p>
+      <span className="eyebrow mb-2 d-block">{t("cart.eyebrow")}</span>
+      <h1 className="page-title mb-1">{t("cart.title")}</h1>
+      <p className="text-muted mb-4">{t("cart.orderingFrom", { restaurantName })}</p>
 
       <div className="card-soft mb-4">
         {items.map((item) => (
@@ -116,7 +118,7 @@ export default function Cart() {
           >
             <div>
               <div style={{ fontWeight: 600 }}>{item.menu.name}</div>
-              <div className="text-muted" style={{ fontSize: 13 }}>{item.menu.price} FCFA each</div>
+              <div className="text-muted" style={{ fontSize: 13 }}>{t("cart.priceEach", { price: item.menu.price })}</div>
             </div>
 
             <div className="d-flex align-items-center gap-3">
@@ -127,18 +129,18 @@ export default function Cart() {
                 onChange={(e) => updateQuantity(item.menu.id, Number(e.target.value))}
                 className="form-control form-control-sm"
                 style={{ width: 64 }}
-                aria-label={`Quantity for ${item.menu.name}`}
+                aria-label={t("cart.quantityFor", { name: item.menu.name })}
               />
               <span style={{ fontFamily: "var(--font-mono)", minWidth: 80, textAlign: "right", fontWeight: 600 }}>
-                {item.menu.price * item.quantity} FCFA
+                {t("cart.itemTotal", { total: item.menu.price * item.quantity })}
               </span>
               <button
                 type="button"
                 className="site-navbar__icon-btn"
                 style={{ width: 34, height: 34, fontSize: 15, color: "var(--danger)" }}
                 onClick={() => removeItem(item.menu.id)}
-                aria-label={`Remove ${item.menu.name} from cart`}
-                title="Remove"
+                aria-label={t("cart.removeFromCart", { name: item.menu.name })}
+                title={t("common.remove")}
               >
                 <i className="bi bi-trash3" aria-hidden="true"></i>
               </button>
@@ -147,16 +149,16 @@ export default function Cart() {
         ))}
 
         <div className="d-flex justify-content-between align-items-center pt-3">
-          <strong style={{ fontFamily: "var(--font-mono)", fontSize: 18 }}>Total: {total} FCFA</strong>
+          <strong style={{ fontFamily: "var(--font-mono)", fontSize: 18 }}>{t("cart.total", { total })}</strong>
           <button className="btn btn-outline-soft btn-sm" onClick={clearCart}>
-            Clear cart
+            {t("cart.clearCart")}
           </button>
         </div>
       </div>
 
       <div className="card-soft mb-4">
         <div className="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-          <h5 className="mb-0" style={{ fontSize: 15 }}>Delivery location</h5>
+          <h5 className="mb-0" style={{ fontSize: 15 }}>{t("cart.deliveryLocation")}</h5>
           <button
             type="button"
             className="btn btn-outline-soft btn-sm"
@@ -164,11 +166,11 @@ export default function Cart() {
             disabled={locating}
           >
             <i className="bi bi-geo-alt me-1" aria-hidden="true"></i>
-            {locating ? "Locating..." : "Use my current location"}
+            {locating ? t("cart.locating") : t("cart.useCurrentLocation")}
           </button>
         </div>
         <p className="text-muted mb-2" style={{ fontSize: 12.5 }}>
-          Click on the map to drop a pin where the restaurant should deliver your order.
+          {t("cart.mapHint")}
         </p>
 
         <div style={{ borderRadius: "var(--radius-sm)", overflow: "hidden", border: "1px solid var(--line)", marginBottom: 12 }}>
@@ -193,11 +195,11 @@ export default function Cart() {
         )}
 
         <label className="form-label">
-          Delivery address (helps the driver find you)
+          {t("cart.deliveryAddress")}
         </label>
         <input
           className="form-control"
-          placeholder="e.g. Behind Total station, Bastos, 2nd gate on the left"
+          placeholder={t("cart.deliveryAddressPlaceholder")}
           value={deliveryAddress}
           onChange={(e) => setDeliveryAddress(e.target.value)}
         />
@@ -211,17 +213,17 @@ export default function Cart() {
       )}
 
       <button className="btn btn-pepper btn-ripple w-100" style={{ padding: "13px 0", fontSize: 15 }} onClick={handleOpenCheckout}>
-        <i className="bi bi-phone me-2" aria-hidden="true"></i>Pay {total} FCFA with Mobile Money
+        <i className="bi bi-phone me-2" aria-hidden="true"></i>{t("cart.payButton", { total })}
       </button>
 
       <p className="text-muted text-center mt-3" style={{ fontSize: 12.5 }}>
-        You'll get a payment prompt on your phone (MTN or Orange Money). The restaurant is notified only once payment is confirmed.
+        {t("cart.paymentHint")}
       </p>
 
       {showPaymentModal && (
         <MobileMoneyModal
-          title="Pay for your order"
-          amountLabel={`${total} FCFA to ${restaurantName}`}
+          title={t("cart.paymentModalTitle")}
+          amountLabel={t("cart.paymentAmountLabel", { total, restaurantName })}
           startCheckout={handleStartCheckout}
           onSuccess={handlePaymentSuccess}
           onClose={() => setShowPaymentModal(false)}

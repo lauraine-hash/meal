@@ -62,7 +62,7 @@ function MarketingNav() {
     user?.role === "admin" ? "/admin" : user?.role === "owner" ? "/owner" : "/dashboard";
 
   return (
-    <nav className="site-navbar navbar navbar-expand-lg" aria-label="Main navigation">
+    <nav className="site-navbar navbar navbar-expand-lg" aria-label={t("nav.mainNavigation")}>
       <div className="container d-flex align-items-center">
         <Link className="navbar-brand d-flex align-items-center" to="/" style={{ textDecoration: "none" }}>
           <span className="brand-wordmark brand-wordmark--md brand-wordmark--on-dark">
@@ -277,6 +277,7 @@ function AppRoutes() {
 
 function Shell() {
   const { pathname } = useLocation();
+  const { t } = useTranslation();
 
   // Dashboard-style pages (client/owner/admin) render their own full-bleed
   // Sidebar + TopNavbar - skip the marketing chrome entirely for these.
@@ -300,38 +301,38 @@ function Shell() {
                 <span className="brand-wordmark__accent">ML</span>&nbsp;Meal&nbsp;Labs
               </span>
               <p className="mt-3 mb-0" style={{ color: "rgba(255,255,255,0.55)", fontSize: 13.5, maxWidth: 320 }}>
-                AI-powered meal recommendations and the best restaurants near you, all in one place.
+                {t("footer.tagline")}
               </p>
             </div>
 
             <div className="col-6 col-md-2">
-              <div className="app-footer__heading">Explore</div>
-              <Link to="/recipes">Recipes</Link>
-              <Link to="/restaurants">Restaurants</Link>
-              <Link to="/dashboard/ai">Ask AI Nutritionist</Link>
+              <div className="app-footer__heading">{t("footer.explore")}</div>
+              <Link to="/recipes">{t("sidebar.recipes")}</Link>
+              <Link to="/restaurants">{t("sidebar.nearbyRestaurants")}</Link>
+              <Link to="/dashboard/ai">{t("landing.askAi")}</Link>
             </div>
 
             <div className="col-6 col-md-2">
-              <div className="app-footer__heading">Account</div>
-              <Link to="/login">Login</Link>
-              <Link to="/register">Register</Link>
-              <Link to="/become-owner">Become an Owner</Link>
+              <div className="app-footer__heading">{t("footer.account")}</div>
+              <Link to="/login">{t("auth.login")}</Link>
+              <Link to="/register">{t("auth.register")}</Link>
+              <Link to="/become-owner">{t("sidebar.becomeOwner")}</Link>
             </div>
 
             <div className="col-12 col-md-4">
-              <div className="app-footer__heading">Stay in the loop</div>
+              <div className="app-footer__heading">{t("footer.newsletterTitle")}</div>
               <p className="mb-2" style={{ color: "rgba(255,255,255,0.55)", fontSize: 13.5 }}>
-                New recipes and restaurant picks, occasionally in your inbox.
+                {t("footer.newsletterText")}
               </p>
               <div className="d-flex gap-2">
-                <input type="email" className="form-control form-control-sm" placeholder="you@example.com" aria-label="Email address" style={{ maxWidth: 220 }} />
-                <button className="btn btn-pepper btn-ripple btn-sm">Subscribe</button>
+                <input type="email" className="form-control form-control-sm" placeholder={t("forms.emailPlaceholder")} aria-label={t("forms.email")} style={{ maxWidth: 220 }} />
+                <button className="btn btn-pepper btn-ripple btn-sm">{t("footer.subscribe")}</button>
               </div>
             </div>
           </div>
 
           <div className="app-footer__bottom">
-            <span>&copy; {new Date().getFullYear()} Meal Labs. All rights reserved.</span>
+            <span>&copy; {new Date().getFullYear()} {t("footer.rightsReserved")}</span>
           </div>
         </div>
       </footer>

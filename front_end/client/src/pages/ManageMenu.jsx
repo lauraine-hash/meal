@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import OwnerSidebar from "../components/OwnerSidebar";
 import TopNavbar from "../components/TopNavbar";
 import {
@@ -13,6 +14,7 @@ import {
 const emptyForm = { name: "", description: "", price: "" };
 
 export default function ManageMenu() {
+  const { t } = useTranslation();
   const [restaurant, setRestaurant] = useState(null);
   const [menus, setMenus] = useState([]);
   const [form, setForm] = useState(emptyForm);
@@ -78,10 +80,10 @@ export default function ManageMenu() {
 
       if (editingId) {
         await updateMenu(editingId, fd);
-        setMessage({ type: "success", text: "Menu item updated." });
+        setMessage({ type: "success", text: t("manageMenu.updated") });
       } else {
         await createMenu(fd);
-        setMessage({ type: "success", text: "Menu item added." });
+        setMessage({ type: "success", text: t("manageMenu.added") });
       }
 
       await loadMenus(restaurant.id);
@@ -90,7 +92,7 @@ export default function ManageMenu() {
       console.error(error);
       setMessage({
         type: "error",
-        text: error?.response?.data?.message || "Failed to save menu item.",
+        text: error?.response?.data?.message || t("manageMenu.saveError"),
       });
     } finally {
       setSaving(false);
@@ -141,27 +143,27 @@ export default function ManageMenu() {
         <div className="icon-badge mx-auto" style={{ borderRadius: "50%", background: "var(--pepper-soft)", color: "var(--pepper-dark)" }}>
           <i className="bi bi-shop" aria-hidden="true"></i>
         </div>
-        <h5 className="mt-2 mb-1">No restaurant yet</h5>
-        <p className="text-muted mb-0">You need to create your restaurant first before adding menu items.</p>
+        <h5 className="mt-2 mb-1">{t("manageMenu.noRestaurantTitle")}</h5>
+        <p className="text-muted mb-0">{t("manageMenu.noRestaurantText")}</p>
       </div>
     );
   }
 
   return layout(
     <div style={{ maxWidth: 900 }} className="fade-in">
-      <span className="eyebrow mb-2 d-block">Menu</span>
+      <span className="eyebrow mb-2 d-block">{t("manageMenu.eyebrow")}</span>
       <h1 className="page-title mb-4">{restaurant.name}</h1>
 
       <form onSubmit={handleSubmit} className="card-soft mb-4">
-        <h5 className="mb-3" style={{ fontSize: 16 }}>{editingId ? "Edit menu item" : "Add a new menu item"}</h5>
+        <h5 className="mb-3" style={{ fontSize: 16 }}>{editingId ? t("manageMenu.editItem") : t("manageMenu.newItem")}</h5>
 
         <div className="row g-3">
           <div className="col-md-4">
-            <label className="form-label">Name</label>
+            <label className="form-label">{t("forms.name")}</label>
             <input
               className="form-control"
               name="name"
-              placeholder="e.g. Jollof rice"
+              placeholder={t("manageMenu.namePlaceholder")}
               value={form.name}
               onChange={handleChange}
               required
@@ -169,7 +171,7 @@ export default function ManageMenu() {
           </div>
 
           <div className="col-md-4">
-            <label className="form-label">Price (FCFA)</label>
+            <label className="form-label">{t("manageMenu.price")}</label>
             <input
               className="form-control"
               name="price"
@@ -182,7 +184,7 @@ export default function ManageMenu() {
           </div>
 
           <div className="col-md-4">
-            <label className="form-label">Photo</label>
+            <label className="form-label">{t("manageMenu.photo")}</label>
             <input
               type="file"
               accept="image/*"
@@ -192,11 +194,11 @@ export default function ManageMenu() {
           </div>
 
           <div className="col-12">
-            <label className="form-label">Description</label>
+            <label className="form-label">{t("forms.description")}</label>
             <textarea
               className="form-control"
               name="description"
-              placeholder="What's in it, how it's made..."
+              placeholder={t("manageMenu.descriptionPlaceholder")}
               rows={2}
               value={form.description}
               onChange={handleChange}
@@ -206,12 +208,12 @@ export default function ManageMenu() {
 
         <div className="mt-3 d-flex gap-2">
           <button className="btn btn-pepper btn-ripple" disabled={saving}>
-            {saving ? "Saving..." : editingId ? "Save changes" : "Add item"}
+            {saving ? t("common.saving") : editingId ? t("common.saveChanges") : t("manageMenu.addItem")}
           </button>
 
           {editingId && (
             <button type="button" className="btn btn-outline-soft" onClick={resetForm}>
-              Cancel
+              {t("common.cancel")}
             </button>
           )}
         </div>
@@ -232,7 +234,7 @@ export default function ManageMenu() {
       </form>
 
       {menus.length === 0 ? (
-        <p className="text-muted">No menu items yet — add your first one above.</p>
+        <p className="text-muted">{t("manageMenu.empty")}</p>
       ) : (
         <div className="row">
           {menus.map((menu) => (
@@ -249,18 +251,18 @@ export default function ManageMenu() {
                 <div className="pt-2">
                   <h5 className="mb-1" style={{ fontSize: 15.5 }}>{menu.name}</h5>
                   <p className="text-muted mb-1" style={{ fontSize: 13 }}>{menu.description}</p>
-                  <b style={{ fontFamily: "var(--font-mono)", color: "var(--pepper-dark)" }}>{menu.price} FCFA</b>
+                  <b style={{ fontFamily: "var(--font-mono)", color: "var(--pepper-dark)" }}>{t("manageMenu.priceLabel", { price: menu.price })}</b>
 
                   <div className="d-flex justify-content-between align-items-center mt-3">
                     <button className="btn btn-outline-soft btn-sm" onClick={() => handleEdit(menu)}>
-                      Edit
+                      {t("common.edit")}
                     </button>
                     <button
                       className="site-navbar__icon-btn"
                       style={{ color: "var(--danger)" }}
                       onClick={() => handleDelete(menu.id)}
-                      aria-label={`Delete ${menu.name}`}
-                      title="Delete"
+                      aria-label={t("manageMenu.deleteItem", { name: menu.name })}
+                      title={t("common.delete")}
                     >
                       <i className="bi bi-trash3" aria-hidden="true"></i>
                     </button>

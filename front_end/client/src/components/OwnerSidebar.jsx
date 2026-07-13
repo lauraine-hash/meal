@@ -1,7 +1,9 @@
 import { NavLink, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const OwnerSidebar = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -10,19 +12,19 @@ const OwnerSidebar = () => {
   };
 
   const menuItems = [
-    { name: "Dashboard", path: "/owner", icon: "bi-speedometer2" },
-    { name: "My Restaurant", path: "/owner/restaurant", icon: "bi-shop" },
-    { name: "Manage Menu", path: "/owner/menu", icon: "bi-journal-richtext" },
-    { name: "Browse as Customer", path: "/dashboard", icon: "bi-bag" },
+    { name: t("ownerSidebar.dashboard"), path: "/owner", icon: "bi-speedometer2" },
+    { name: t("ownerSidebar.myRestaurant"), path: "/owner/restaurant", icon: "bi-shop" },
+    { name: t("ownerSidebar.manageMenu"), path: "/owner/menu", icon: "bi-journal-richtext" },
+    { name: t("ownerSidebar.browseAsCustomer"), path: "/dashboard", icon: "bi-bag" },
   ];
 
   return (
     <div className="app-sidebar">
       <div className="app-sidebar__brand">
         <div className="app-sidebar__brand-text">
-          <span className="brand-wordmark__accent">ML</span> Meal Labs
+          <span className="brand-wordmark__accent">ML</span> {t("sidebar.brand")}
         </div>
-        <div className="app-sidebar__brand-sub">Owner dashboard</div>
+        <div className="app-sidebar__brand-sub">{t("ownerSidebar.ownerDashboard")}</div>
       </div>
 
       <nav>
@@ -40,13 +42,13 @@ const OwnerSidebar = () => {
 
         <NavLink to="/" className="app-sidebar__link">
           <i className="bi bi-house" />
-          Back to site
+          {t("sidebar.backToSite")}
         </NavLink>
       </nav>
 
       <button className="app-sidebar__logout" onClick={handleLogout}>
         <i className="bi bi-box-arrow-right me-2"></i>
-        Logout
+        {t("common.logout")}
       </button>
     </div>
   );

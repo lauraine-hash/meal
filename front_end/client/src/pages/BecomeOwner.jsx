@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { requestOwner } from "../services/api";
 import {
   ADMIN_WHATSAPP_NUMBER,
@@ -9,6 +10,7 @@ import {
 
 export default function BecomeOwner() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const user = JSON.parse(localStorage.getItem("user")) || null;
 
   const [form, setForm] = useState({
@@ -46,7 +48,7 @@ export default function BecomeOwner() {
       );
       setResult({
         type: "success",
-        text: "Request sent! An admin will review it and reach out to discuss before granting owner access.",
+        text: t("ownerRequest.success"),
         whatsappLink,
       });
       setForm({ restaurant_name: "", phone: "", description: "" });
@@ -54,7 +56,7 @@ export default function BecomeOwner() {
       console.error(error);
       setResult({
         type: "error",
-        text: error?.response?.data?.message || "Failed to submit request. Please try again.",
+        text: error?.response?.data?.message || t("ownerRequest.error"),
       });
     } finally {
       setSubmitting(false);
@@ -70,8 +72,8 @@ export default function BecomeOwner() {
         </div>
         <p className="mb-0">
           {user.role === "owner"
-            ? "You're already a restaurant owner. Head to your Owner Dashboard."
-            : "You're an admin — owner requests are reviewed from your Admin Dashboard."}
+            ? t("ownerRequest.alreadyOwner")
+            : t("ownerRequest.alreadyAdmin")}
         </p>
       </div>
     );
@@ -84,17 +86,16 @@ export default function BecomeOwner() {
           <div className="icon-badge mx-auto" style={{ borderRadius: "50%", background: "var(--pepper-soft)", color: "var(--pepper-dark)" }}>
             <i className="bi bi-shop" aria-hidden="true"></i>
           </div>
-          <h2 className="page-title mb-1" style={{ marginBottom: 4 }}>Become a Restaurant Owner</h2>
+          <h2 className="page-title mb-1" style={{ marginBottom: 4 }}>{t("ownerRequest.title")}</h2>
           <p className="text-muted" style={{ fontSize: 14 }}>
-            Tell us about your restaurant. An admin will review your request and
-            reach out to discuss before granting you owner access.
+            {t("ownerRequest.subtitle")}
           </p>
           <a
             href={buildWhatsAppLink(
               ADMIN_WHATSAPP_NUMBER,
               ownerRequestCustomerMessage({
                 username: user?.username,
-                restaurantName: form.restaurant_name || "my restaurant",
+                restaurantName: form.restaurant_name || t("ownerRequest.defaultRestaurantName"),
                 phone: form.phone || "—",
               })
             )}
@@ -104,7 +105,7 @@ export default function BecomeOwner() {
             style={{ fontSize: 13, color: "var(--cassava)", fontWeight: 600, textDecoration: "none" }}
           >
             <i className="bi bi-whatsapp" aria-hidden="true"></i>
-            Prefer WhatsApp? Message the admin directly
+            {t("ownerRequest.whatsappPrompt")}
           </a>
         </div>
 
@@ -130,40 +131,40 @@ export default function BecomeOwner() {
                 style={{ textDecoration: "none" }}
               >
                 <i className="bi bi-whatsapp" aria-hidden="true"></i>
-                Chat with the admin on WhatsApp
+                {t("ownerRequest.whatsappButton")}
               </a>
             )}
           </div>
         )}
 
         <form onSubmit={handleSubmit}>
-          <label className="form-label">Restaurant name</label>
+          <label className="form-label">{t("ownerRequest.restaurantName")}</label>
           <input
             className="form-control mb-3"
             name="restaurant_name"
-            placeholder="e.g. Chez Maman Bafoussam"
+            placeholder={t("ownerRequest.restaurantNamePlaceholder")}
             value={form.restaurant_name}
             onChange={handleChange}
             maxLength={150}
             required
           />
 
-          <label className="form-label">Phone</label>
+          <label className="form-label">{t("forms.phone")}</label>
           <input
             className="form-control mb-1"
             name="phone"
-            placeholder="e.g. 6XX XXX XXX"
+            placeholder={t("forms.phonePlaceholder")}
             value={form.phone}
             onChange={handleChange}
             required
           />
-          <p className="text-muted mb-3" style={{ fontSize: 12 }}>A number where we (or the admin) can reach you to discuss your request.</p>
+          <p className="text-muted mb-3" style={{ fontSize: 12 }}>{t("ownerRequest.phoneHint")}</p>
 
-          <label className="form-label">Tell us about your restaurant</label>
+          <label className="form-label">{t("ownerRequest.description")}</label>
           <textarea
             className="form-control mb-1"
             name="description"
-            placeholder="What kind of food do you serve, where are you located, how long have you been running..."
+            placeholder={t("ownerRequest.descriptionPlaceholder")}
             rows={4}
             value={form.description}
             onChange={handleChange}
@@ -172,7 +173,7 @@ export default function BecomeOwner() {
           <p className="text-muted mb-4" style={{ fontSize: 12, textAlign: "right" }}>{form.description.length}/1000</p>
 
           <button className="btn btn-pepper btn-ripple w-100" type="submit" disabled={submitting} style={{ padding: "11px 0" }}>
-            {submitting ? "Submitting..." : "Submit request"}
+            {submitting ? t("ownerRequest.submitting") : t("ownerRequest.submit")}
           </button>
         </form>
       </div>

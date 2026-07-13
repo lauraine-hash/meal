@@ -1,8 +1,11 @@
+import { useTranslation } from "react-i18next";
+
 export default function ReviewList({ reviews }) {
+  const { t } = useTranslation();
   return (
     <div>
       {reviews.length === 0 ? (
-        <p className="text-muted">No reviews yet.</p>
+        <p className="text-muted">{t("reviews.empty")}</p>
       ) : (
         <div className="d-flex flex-column gap-2">
           {reviews.map((r) => (

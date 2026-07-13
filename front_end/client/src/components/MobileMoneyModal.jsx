@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { getPaymentStatus } from "../services/api";
 
 // Reusable "enter your Mobile Money phone number" flow. Handles the
@@ -11,6 +12,7 @@ import { getPaymentStatus } from "../services/api";
 // onSuccess: called once the poll sees status "successful"
 // onClose: called when the user dismisses the modal (backdrop/X/cancel)
 export default function MobileMoneyModal({ title, amountLabel, startCheckout, onSuccess, onClose }) {
+  const { t } = useTranslation();
   const [phone, setPhone] = useState("");
   const [stage, setStage] = useState("input"); // input | waiting | failed
   const [error, setError] = useState(null);
@@ -23,7 +25,7 @@ export default function MobileMoneyModal({ title, amountLabel, startCheckout, on
     setError(null);
 
     if (phone.replace(/\D/g, "").length < 9) {
-      setError("Enter a valid MTN or Orange Mobile Money number.");
+      setError(t("mobileMoney.invalidNumber"));
       return;
     }
 
@@ -34,7 +36,7 @@ export default function MobileMoneyModal({ title, amountLabel, startCheckout, on
       const reference = res?.reference;
 
       if (!reference) {
-        setError(res?.message || "Could not start the payment. Please try again.");
+        setError(res?.message || t("mobileMoney.startError"));
         setStage("input");
         return;
       }
@@ -64,7 +66,7 @@ export default function MobileMoneyModal({ title, amountLabel, startCheckout, on
       }, 180000);
     } catch (err) {
       console.error(err);
-      setError(err?.response?.data?.message || "Could not start the payment. Please try again.");
+      setError(err?.response?.data?.message || t("mobileMoney.startError"));
       setStage("input");
     }
   };
@@ -89,7 +91,7 @@ export default function MobileMoneyModal({ title, amountLabel, startCheckout, on
             onClick={onClose}
             className="site-navbar__icon-btn"
             style={{ width: 30, height: 30, fontSize: 16, marginTop: -4, marginRight: -8 }}
-            aria-label="Close"
+            aria-label={t("mobileMoney.close")}
           >
             <i className="bi bi-x-lg" aria-hidden="true"></i>
           </button>
@@ -102,11 +104,11 @@ export default function MobileMoneyModal({ title, amountLabel, startCheckout, on
         {stage === "input" && (
           <form onSubmit={handleSubmit}>
             <label className="form-label">
-              MTN or Orange Money number
+              {t("mobileMoney.phoneLabel")}
             </label>
             <input
               className="form-control mb-2"
-              placeholder="e.g. 670 000 000"
+              placeholder={t("mobileMoney.phonePlaceholder")}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               autoFocus
@@ -120,7 +122,7 @@ export default function MobileMoneyModal({ title, amountLabel, startCheckout, on
               </div>
             )}
             <button type="submit" className="btn btn-pepper btn-ripple w-100 mt-2">
-              <i className="bi bi-phone me-2" aria-hidden="true"></i>Send payment prompt
+              <i className="bi bi-phone me-2" aria-hidden="true"></i>{t("mobileMoney.sendPrompt")}
             </button>
           </form>
         )}
@@ -128,9 +130,9 @@ export default function MobileMoneyModal({ title, amountLabel, startCheckout, on
         {stage === "waiting" && (
           <div className="text-center py-3">
             <div className="spinner-border" style={{ color: "var(--pepper-dark)", width: 36, height: 36 }} role="status"></div>
-            <p className="mt-3 mb-1" style={{ fontSize: 14, fontWeight: 600 }}>Check your phone</p>
+            <p className="mt-3 mb-1" style={{ fontSize: 14, fontWeight: 600 }}>{t("mobileMoney.checkPhone")}</p>
             <p className="text-muted mb-0" style={{ fontSize: 13 }}>
-              Enter your Mobile Money PIN to confirm the {amountLabel ? "payment" : "charge"}.
+              {t("mobileMoney.confirmPin", { type: amountLabel ? t("mobileMoney.payment") : t("mobileMoney.charge") })}
             </p>
           </div>
         )}
@@ -141,10 +143,10 @@ export default function MobileMoneyModal({ title, amountLabel, startCheckout, on
               <i className="bi bi-x-circle" aria-hidden="true"></i>
             </div>
             <p className="mt-2 mb-3" style={{ fontSize: 14 }}>
-              Payment wasn't confirmed. It may have been declined or timed out.
+              {t("mobileMoney.failed")}
             </p>
             <button className="btn btn-pepper btn-ripple w-100" onClick={() => setStage("input")}>
-              Try again
+              {t("mobileMoney.tryAgain")}
             </button>
           </div>
         )}

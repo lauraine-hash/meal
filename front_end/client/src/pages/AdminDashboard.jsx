@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   getAdminOverview,
   getAdminUsers,
@@ -24,6 +25,15 @@ import TopNavbar from "../components/TopNavbar";
 
 const TABS = ["Overview", "Users", "Owner Requests", "Recipe Requests", "Orders", "Settlements"];
 
+const TAB_LABEL_KEYS = {
+  "Overview": "adminDashboard.tabOverview",
+  "Users": "adminDashboard.tabUsers",
+  "Owner Requests": "adminDashboard.tabOwnerRequests",
+  "Recipe Requests": "adminDashboard.tabRecipeRequests",
+  "Orders": "adminDashboard.tabOrders",
+  "Settlements": "adminDashboard.tabSettlements",
+};
+
 const ORDER_STATUS_COLORS = {
   pending: "var(--pepper-dark)",
   accepted: "var(--palmwine-dark)",
@@ -34,6 +44,7 @@ const ORDER_STATUS_COLORS = {
 };
 
 export default function AdminDashboard() {
+  const { t } = useTranslation();
   const [tab, setTab] = useState("Overview");
 
   const [overview, setOverview] = useState(null);
@@ -95,10 +106,10 @@ export default function AdminDashboard() {
     try {
       await updateUserStatus(user.id, newStatus);
       setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, status: newStatus } : u)));
-      flash(`${user.username} is now ${newStatus}.`);
+      flash(t("adminDashboard.userStatusChanged", { username: user.username, status: t(`status.${newStatus}`) }));
     } catch (error) {
       console.error(error);
-      flash("Failed to update user.", "error");
+      flash(t("adminDashboard.userUpdateError"), "error");
     }
   };
 
@@ -108,7 +119,7 @@ export default function AdminDashboard() {
     const reason = (ownerReasons[id] || "").trim();
 
     if (!reason) {
-      flash("Please write a reason before approving or rejecting.", "error");
+      flash(t("adminDashboard.reasonRequired"), "error");
       return;
     }
 
@@ -119,10 +130,10 @@ export default function AdminDashboard() {
       setOwnerRequests((prev) =>
         prev.map((r) => (r.id === id ? { ...r, status: action === "approve" ? "approved" : "rejected", admin_reason: reason } : r))
       );
-      flash(`Owner request ${action === "approve" ? "approved" : "rejected"}. Email sent.`);
+      flash(action === "approve" ? t("adminDashboard.ownerRequestApproved") : t("adminDashboard.ownerRequestRejected"));
     } catch (error) {
       console.error(error);
-      flash(error?.response?.data?.message || "Action failed.", "error");
+      flash(error?.response?.data?.message || t("adminDashboard.actionFailed"), "error");
     }
   };
 
@@ -134,10 +145,10 @@ export default function AdminDashboard() {
       setRecipeRequests((prev) =>
         prev.map((r) => (r.id === id ? { ...r, status: action === "approve" ? "approved" : "rejected" } : r))
       );
-      flash(`Recipe ${action === "approve" ? "approved and published" : "rejected"}. Email sent.`);
+      flash(action === "approve" ? t("adminDashboard.recipeApproved") : t("adminDashboard.recipeRejected"));
     } catch (error) {
       console.error(error);
-      flash("Action failed.", "error");
+      flash(t("adminDashboard.actionFailed"), "error");
     }
   };
 
@@ -170,10 +181,10 @@ export default function AdminDashboard() {
       const res = await updateRecipeRequestAdmin(id, editForm);
       setRecipeRequests((prev) => prev.map((r) => (r.id === id ? { ...r, ...res.data } : r)));
       setEditingRequestId(null);
-      flash("Recipe request updated.");
+      flash(t("adminDashboard.recipeRequestUpdated"));
     } catch (error) {
       console.error(error);
-      flash(error?.response?.data?.message || "Failed to update request.", "error");
+      flash(error?.response?.data?.message || t("adminDashboard.requestUpdateError"), "error");
     }
   };
 
@@ -192,7 +203,7 @@ export default function AdminDashboard() {
       setExpandedRestaurantId(restaurantId);
     } catch (error) {
       console.error(error);
-      flash("Failed to load orders for this restaurant.", "error");
+      flash(t("adminDashboard.loadOrdersError"), "error");
     }
   };
 
@@ -202,10 +213,10 @@ export default function AdminDashboard() {
       await settleRestaurantOrders(restaurantId);
       setSettlements((prev) => prev.filter((s) => s.restaurant_id !== restaurantId));
       setExpandedRestaurantId(null);
-      flash(`Marked ${amount.toLocaleString()} FCFA as paid out to ${restaurantName}.`);
+      flash(t("adminDashboard.markedPaidOut", { amount: amount.toLocaleString(), name: restaurantName }));
     } catch (error) {
       console.error(error);
-      flash("Failed to mark orders as settled.", "error");
+      flash(t("adminDashboard.settleError"), "error");
     } finally {
       setSettling(null);
     }
@@ -261,7 +272,7 @@ export default function AdminDashboard() {
 
   return layout(
     <div className="fade-in">
-      <h1 className="page-title">Admin Dashboard</h1>
+      <h1 className="page-title">{t("adminDashboard.title")}</h1>
 
       {actionMessage && (
         <div
@@ -278,20 +289,20 @@ export default function AdminDashboard() {
       )}
 
       <div className="tab-nav">
-        {TABS.map((t) => (
+        {TABS.map((tabKey) => (
           <button
-            key={t}
-            className={`tab-nav__item ${tab === t ? "active" : ""}`}
-            onClick={() => setTab(t)}
+            key={tabKey}
+            className={`tab-nav__item ${tab === tabKey ? "active" : ""}`}
+            onClick={() => setTab(tabKey)}
           >
-            {t}
-            {t === "Owner Requests" && pendingOwnerCount > 0 && (
+            {t(TAB_LABEL_KEYS[tabKey])}
+            {tabKey === "Owner Requests" && pendingOwnerCount > 0 && (
               <span className="tab-count">{pendingOwnerCount}</span>
             )}
-            {t === "Recipe Requests" && pendingRecipeCount > 0 && (
+            {tabKey === "Recipe Requests" && pendingRecipeCount > 0 && (
               <span className="tab-count">{pendingRecipeCount}</span>
             )}
-            {t === "Settlements" && settlements.length > 0 && (
+            {tabKey === "Settlements" && settlements.length > 0 && (
               <span className="tab-count">{settlements.length}</span>
             )}
           </button>
@@ -303,33 +314,33 @@ export default function AdminDashboard() {
         <div>
           <div className="stat-grid">
             <div className="stat-card" style={{ "--accent-color": "var(--pepper)" }}>
-              <div className="stat-card__label">Users</div>
+              <div className="stat-card__label">{t("adminDashboard.statUsers")}</div>
               <div className="stat-card__value">{overview.totalUsers}</div>
             </div>
             <div className="stat-card" style={{ "--accent-color": "var(--palmwine)" }}>
-              <div className="stat-card__label">Restaurants</div>
+              <div className="stat-card__label">{t("adminDashboard.statRestaurants")}</div>
               <div className="stat-card__value">{restaurantCount ?? "—"}</div>
             </div>
             <div className="stat-card" style={{ "--accent-color": "var(--cassava)" }}>
-              <div className="stat-card__label">Paid Orders</div>
+              <div className="stat-card__label">{t("adminDashboard.statPaidOrders")}</div>
               <div className="stat-card__value">{orders.length}</div>
             </div>
             <div className="stat-card" style={{ "--accent-color": "var(--aubergine)" }}>
-              <div className="stat-card__label">Revenue</div>
+              <div className="stat-card__label">{t("adminDashboard.statRevenue")}</div>
               <div className="stat-card__value" style={{ fontSize: 21 }}>{totalRevenue.toLocaleString()} F</div>
             </div>
             <div className="stat-card" style={{ "--accent-color": "var(--pepper)" }}>
-              <div className="stat-card__label">Pending Owner Requests</div>
+              <div className="stat-card__label">{t("adminDashboard.statPendingOwnerRequests")}</div>
               <div className="stat-card__value">{overview.pendingOwnerRequests}</div>
             </div>
           </div>
 
           {orderStatusCounts.length > 0 && (
             <div className="card-soft mb-4" style={{ maxWidth: 560 }}>
-              <h5 className="mb-3" style={{ fontSize: 15 }}>Orders by status</h5>
+              <h5 className="mb-3" style={{ fontSize: 15 }}>{t("adminDashboard.ordersByStatus")}</h5>
               {orderStatusCounts.map(([status, count]) => (
                 <div className="mini-bar-chart__row" key={status}>
-                  <span className="mini-bar-chart__label">{status}</span>
+                  <span className="mini-bar-chart__label">{t(`status.${status}`, status)}</span>
                   <div className="mini-bar-chart__track">
                     <div
                       className="mini-bar-chart__fill"
@@ -352,15 +363,15 @@ export default function AdminDashboard() {
         <div className="card-soft">
           <div className="d-flex gap-2 flex-wrap mb-3">
             <select className="form-select form-select-sm" style={{ width: "auto" }} value={userRoleFilter} onChange={(e) => setUserRoleFilter(e.target.value)}>
-              {userRoles.map((r) => <option key={r} value={r}>{r === "all" ? "All roles" : r}</option>)}
+              {userRoles.map((r) => <option key={r} value={r}>{r === "all" ? t("adminDashboard.allRoles") : r}</option>)}
             </select>
             <select className="form-select form-select-sm" style={{ width: "auto" }} value={userStatusFilter} onChange={(e) => setUserStatusFilter(e.target.value)}>
-              <option value="all">All statuses</option>
-              <option value="active">Active</option>
-              <option value="suspended">Suspended</option>
+              <option value="all">{t("adminDashboard.allStatuses")}</option>
+              <option value="active">{t("status.active")}</option>
+              <option value="suspended">{t("status.suspended")}</option>
             </select>
             <span className="text-muted d-flex align-items-center" style={{ fontSize: 13 }}>
-              {filteredUsers.length} of {users.length} users
+              {t("adminDashboard.usersCount", { filtered: filteredUsers.length, total: users.length })}
             </span>
           </div>
 
@@ -368,7 +379,7 @@ export default function AdminDashboard() {
             <table className="table align-middle mb-0">
               <thead>
                 <tr style={{ fontSize: 13, color: "var(--muted)" }}>
-                  <th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th></th>
+                  <th>{t("adminDashboard.colId")}</th><th>{t("forms.username")}</th><th>{t("forms.email")}</th><th>{t("adminDashboard.colRole")}</th><th>{t("adminDashboard.colStatus")}</th><th></th>
                 </tr>
               </thead>
               <tbody>
@@ -377,7 +388,7 @@ export default function AdminDashboard() {
                     <td style={{ fontFamily: "var(--font-mono)" }}>{u.id}</td>
                     <td>{u.username}</td>
                     <td>{u.email}</td>
-                    <td style={{ textTransform: "capitalize" }}>{u.role}</td>
+                    <td style={{ textTransform: "capitalize" }}>{t(`role.${u.role}`, u.role)}</td>
                     <td><PotStatus status={u.status} /></td>
                     <td>
                       {u.role !== "admin" && (
@@ -385,14 +396,14 @@ export default function AdminDashboard() {
                           className={`btn btn-sm ${u.status === "active" ? "btn-pepper" : "btn-cassava"}`}
                           onClick={() => handleToggleUserStatus(u)}
                         >
-                          {u.status === "active" ? "Suspend" : "Reactivate"}
+                          {u.status === "active" ? t("adminDashboard.suspend") : t("adminDashboard.reactivate")}
                         </button>
                       )}
                     </td>
                   </tr>
                 ))}
                 {filteredUsers.length === 0 && (
-                  <tr><td colSpan={6} className="text-muted text-center py-3">No users match these filters.</td></tr>
+                  <tr><td colSpan={6} className="text-muted text-center py-3">{t("adminDashboard.noUsersMatch")}</td></tr>
                 )}
               </tbody>
             </table>
@@ -403,7 +414,7 @@ export default function AdminDashboard() {
       {/* OWNER REQUESTS */}
       {tab === "Owner Requests" && (
         <div className="row">
-          {ownerRequests.length === 0 && <p className="text-muted">No owner requests yet.</p>}
+          {ownerRequests.length === 0 && <p className="text-muted">{t("adminDashboard.noOwnerRequests")}</p>}
           {ownerRequests.map((r) => (
             <div key={r.id} className="col-md-6 mb-3">
               <div className="card-soft card-hover">
@@ -411,9 +422,9 @@ export default function AdminDashboard() {
                   <h5 className="mb-0">{r.restaurant_name}</h5>
                   <PotStatus status={r.status} />
                 </div>
-                <p className="mb-1">Requested by <b>{r.username}</b> ({r.email})</p>
+                <p className="mb-1">{t("adminDashboard.requestedBy", { username: r.username, email: r.email })}</p>
                 <p className="mb-1 text-muted">{r.description}</p>
-                <p className="mb-3">Phone: {r.phone}</p>
+                <p className="mb-3">{t("adminDashboard.phoneColon", { phone: r.phone })}</p>
 
                 {r.phone && (
                   <a
@@ -427,7 +438,7 @@ export default function AdminDashboard() {
                     style={{ textDecoration: "none", borderColor: "var(--cassava)", color: "var(--cassava)" }}
                   >
                     <i className="bi bi-whatsapp" aria-hidden="true"></i>
-                    Discuss on WhatsApp before deciding
+                    {t("adminDashboard.discussWhatsapp")}
                   </a>
                 )}
 
@@ -435,7 +446,7 @@ export default function AdminDashboard() {
                   <>
                     <textarea
                       className="form-control mb-2"
-                      placeholder="Reason for your decision (required, sent to the requester)"
+                      placeholder={t("adminDashboard.reasonPlaceholder")}
                       rows={2}
                       value={ownerReasons[r.id] || ""}
                       onChange={(e) => setOwnerReasons((prev) => ({ ...prev, [r.id]: e.target.value }))}
@@ -443,10 +454,10 @@ export default function AdminDashboard() {
                     />
                     <div className="d-flex gap-2">
                       <button className="btn btn-cassava btn-ripple" onClick={() => handleOwnerRequest(r.id, "approve")}>
-                        Approve
+                        {t("adminDashboard.approve")}
                       </button>
                       <button className="btn btn-outline-soft" onClick={() => handleOwnerRequest(r.id, "reject")}>
-                        Reject
+                        {t("adminDashboard.reject")}
                       </button>
                     </div>
                   </>
@@ -466,27 +477,27 @@ export default function AdminDashboard() {
       {/* RECIPE REQUESTS */}
       {tab === "Recipe Requests" && (
         <div className="row">
-          {recipeRequests.length === 0 && <p className="text-muted">No recipe submissions yet.</p>}
+          {recipeRequests.length === 0 && <p className="text-muted">{t("adminDashboard.noRecipeSubmissions")}</p>}
           {recipeRequests.map((r) => (
             <div key={r.id} className="col-md-6 mb-3">
               <div className="card-soft card-hover">
                 {editingRequestId === r.id ? (
                   <>
-                    <label className="form-label">Name</label>
+                    <label className="form-label">{t("forms.name")}</label>
                     <input
                       className="form-control mb-2"
                       value={editForm.name}
                       onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                     />
 
-                    <label className="form-label">Category</label>
+                    <label className="form-label">{t("adminDashboard.category")}</label>
                     <input
                       className="form-control mb-2"
                       value={editForm.category}
                       onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
                     />
 
-                    <label className="form-label">Description</label>
+                    <label className="form-label">{t("forms.description")}</label>
                     <textarea
                       className="form-control mb-2"
                       rows={2}
@@ -494,7 +505,7 @@ export default function AdminDashboard() {
                       onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
                     />
 
-                    <label className="form-label">Ingredients</label>
+                    <label className="form-label">{t("addRecipe.ingredients")}</label>
                     <textarea
                       className="form-control mb-2"
                       rows={3}
@@ -502,7 +513,7 @@ export default function AdminDashboard() {
                       onChange={(e) => setEditForm({ ...editForm, ingredients: e.target.value })}
                     />
 
-                    <label className="form-label">Instructions</label>
+                    <label className="form-label">{t("addRecipe.instructions")}</label>
                     <textarea
                       className="form-control mb-2"
                       rows={4}
@@ -510,14 +521,14 @@ export default function AdminDashboard() {
                       onChange={(e) => setEditForm({ ...editForm, instructions: e.target.value })}
                     />
 
-                    <label className="form-label">Image URL</label>
+                    <label className="form-label">{t("addRecipe.imageUrl")}</label>
                     <input
                       className="form-control mb-2"
                       value={editForm.image}
                       onChange={(e) => setEditForm({ ...editForm, image: e.target.value })}
                     />
 
-                    <label className="form-label">YouTube URL</label>
+                    <label className="form-label">{t("addRecipe.youtubeUrl")}</label>
                     <input
                       className="form-control mb-3"
                       placeholder="https://www.youtube.com/watch?v=..."
@@ -527,10 +538,10 @@ export default function AdminDashboard() {
 
                     <div className="d-flex gap-2">
                       <button className="btn btn-pepper btn-ripple" onClick={() => saveEditingRequest(r.id)}>
-                        Save changes
+                        {t("common.saveChanges")}
                       </button>
                       <button className="btn btn-outline-soft" onClick={cancelEditingRequest}>
-                        Cancel
+                        {t("common.cancel")}
                       </button>
                     </div>
                   </>
@@ -551,38 +562,38 @@ export default function AdminDashboard() {
                       <PotStatus status={r.status} />
                     </div>
 
-                    <p className="mb-1">Submitted by <b>{r.username}</b> ({r.email})</p>
-                    <p className="mb-1"><b>Category:</b> {r.category}</p>
+                    <p className="mb-1">{t("adminDashboard.submittedBy", { username: r.username, email: r.email })}</p>
+                    <p className="mb-1"><b>{t("adminDashboard.categoryColon")}</b> {r.category}</p>
                     <p className="mb-2 text-muted">{r.description}</p>
 
                     {r.youtube_url && (
                       <p className="mb-2" style={{ fontSize: 13.5 }}>
                         <i className="bi bi-youtube me-1" style={{ color: "#FF0000" }}></i>
-                        <a href={r.youtube_url} target="_blank" rel="noreferrer">Watch submitted video</a>
+                        <a href={r.youtube_url} target="_blank" rel="noreferrer">{t("adminDashboard.watchVideo")}</a>
                       </p>
                     )}
 
                     <details className="mb-3">
                       <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: 14 }}>
-                        Ingredients & instructions
+                        {t("adminDashboard.ingredientsInstructions")}
                       </summary>
-                      <p className="mt-2 mb-1"><b>Ingredients:</b> {r.ingredients}</p>
-                      <p className="mb-0"><b>Instructions:</b> {r.instructions}</p>
+                      <p className="mt-2 mb-1"><b>{t("adminDashboard.ingredientsColon")}</b> {r.ingredients}</p>
+                      <p className="mb-0"><b>{t("adminDashboard.instructionsColon")}</b> {r.instructions}</p>
                     </details>
 
                     <div className="d-flex gap-2 flex-wrap">
                       {r.status === "pending" && (
                         <>
                           <button className="btn btn-cassava btn-ripple" onClick={() => handleRecipeRequest(r.id, "approve")}>
-                            Approve & publish
+                            {t("adminDashboard.approvePublish")}
                           </button>
                           <button className="btn btn-outline-soft" onClick={() => handleRecipeRequest(r.id, "reject")}>
-                            Reject
+                            {t("adminDashboard.reject")}
                           </button>
                         </>
                       )}
                       <button className="btn btn-outline-soft" onClick={() => startEditingRequest(r)}>
-                        <i className="bi bi-pencil me-1"></i>Edit
+                        <i className="bi bi-pencil me-1"></i>{t("common.edit")}
                       </button>
                     </div>
                   </>
@@ -598,26 +609,26 @@ export default function AdminDashboard() {
         <div className="card-soft">
           <div className="d-flex gap-2 flex-wrap mb-3">
             <select className="form-select form-select-sm" style={{ width: "auto" }} value={orderStatusFilter} onChange={(e) => setOrderStatusFilter(e.target.value)}>
-              {orderStatuses.map((s) => <option key={s} value={s}>{s === "all" ? "All statuses" : s}</option>)}
+              {orderStatuses.map((s) => <option key={s} value={s}>{s === "all" ? t("adminDashboard.allStatuses") : t(`status.${s}`, s)}</option>)}
             </select>
             <span className="text-muted d-flex align-items-center" style={{ fontSize: 13 }}>
-              {filteredOrders.length} of {orders.length} orders
+              {t("adminDashboard.ordersCount", { filtered: filteredOrders.length, total: orders.length })}
             </span>
           </div>
 
           {filteredOrders.length === 0 ? (
-            <p className="text-muted mb-0">No paid orders match this filter.</p>
+            <p className="text-muted mb-0">{t("adminDashboard.noOrdersMatch")}</p>
           ) : (
             <div className="table-responsive">
               <table className="table align-middle mb-0">
                 <thead>
                   <tr style={{ fontSize: 13, color: "var(--muted)" }}>
-                    <th>#</th>
-                    <th>Restaurant</th>
-                    <th>Customer</th>
-                    <th>Total</th>
-                    <th>Status</th>
-                    <th>Date</th>
+                    <th>{t("adminDashboard.colNumber")}</th>
+                    <th>{t("adminDashboard.colRestaurant")}</th>
+                    <th>{t("adminDashboard.colCustomer")}</th>
+                    <th>{t("adminDashboard.colTotal")}</th>
+                    <th>{t("adminDashboard.colStatus")}</th>
+                    <th>{t("adminDashboard.colDate")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -643,9 +654,7 @@ export default function AdminDashboard() {
       {tab === "Settlements" && (
         <div>
           <p className="text-muted mb-3" style={{ fontSize: 13.5, maxWidth: 620 }}>
-            Money from paid orders currently sits in your CamPay balance, not the restaurant's.
-            Pay each owner their share manually (Mobile Money, bank transfer, cash), then mark
-            their orders as settled here so they drop off this list.
+            {t("adminDashboard.settlementsInfo")}
           </p>
 
           {settlements.length === 0 ? (
@@ -653,8 +662,8 @@ export default function AdminDashboard() {
               <div className="icon-badge mx-auto" style={{ borderRadius: "50%", background: "var(--cassava-soft)", color: "var(--cassava)" }}>
                 <i className="bi bi-check2-circle" aria-hidden="true"></i>
               </div>
-              <h5 className="mt-2 mb-1">All caught up</h5>
-              <p className="text-muted mb-0">Every restaurant has been paid out for their orders so far.</p>
+              <h5 className="mt-2 mb-1">{t("adminDashboard.allCaughtUp")}</h5>
+              <p className="text-muted mb-0">{t("adminDashboard.allSettledText")}</p>
             </div>
           ) : (
             <div className="row">
@@ -674,7 +683,7 @@ export default function AdminDashboard() {
                     </div>
 
                     <p className="text-muted mb-3" style={{ fontSize: 13 }}>
-                      {s.unsettled_order_count} unpaid order{s.unsettled_order_count === 1 ? "" : "s"}
+                      {t("adminDashboard.unpaidOrderCount", { count: s.unsettled_order_count })}
                     </p>
 
                     <div className="d-flex gap-2">
@@ -682,14 +691,14 @@ export default function AdminDashboard() {
                         className="btn btn-outline-soft btn-sm"
                         onClick={() => handleExpandRestaurant(s.restaurant_id)}
                       >
-                        {expandedRestaurantId === s.restaurant_id ? "Hide orders" : "View orders"}
+                        {expandedRestaurantId === s.restaurant_id ? t("adminDashboard.hideOrders") : t("adminDashboard.viewOrders")}
                       </button>
                       <button
                         className="btn btn-cassava btn-ripple btn-sm"
                         disabled={settling === s.restaurant_id}
                         onClick={() => handleSettle(s.restaurant_id, s.restaurant_name, Number(s.unsettled_total))}
                       >
-                        {settling === s.restaurant_id ? "Marking paid..." : "Mark as paid out"}
+                        {settling === s.restaurant_id ? t("adminDashboard.markingPaid") : t("adminDashboard.markPaidOut")}
                       </button>
                     </div>
 

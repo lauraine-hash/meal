@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { getImageUrl, IMAGE_PLACEHOLDER } from "../services/api";
 
 export default function MenuCard({ menu, onAddToOrder }) {
+  const { t } = useTranslation();
   const [quantity, setQuantity] = useState(1);
 
   return (
@@ -26,10 +28,10 @@ export default function MenuCard({ menu, onAddToOrder }) {
             onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
             className="form-control form-control-sm"
             style={{ width: "64px" }}
-            aria-label={`Quantity for ${menu.name}`}
+            aria-label={t("cart.quantityFor", { name: menu.name })}
           />
           <button className="btn btn-pepper btn-ripple btn-sm flex-grow-1" onClick={() => onAddToOrder(menu, quantity)}>
-            Add to cart
+            {t("restaurantDetail.addToCart")}
           </button>
         </div>
       )}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
+import { useTranslation } from "react-i18next";
 
 import Sidebar from "../components/Sidebar";
 import TopNavbar from "../components/TopNavbar";
@@ -23,6 +24,7 @@ const DEFAULT_LOCATION = { lat: 5.4737, lng: 10.4176 };
 const NEARBY_RADIUS_KM = 25;
 
 const NearbyRestaurants = () => {
+  const { t } = useTranslation();
   const [restaurants, setRestaurants] = useState([]);
   const [userLocation, setUserLocation] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -95,10 +97,10 @@ const NearbyRestaurants = () => {
         <TopNavbar />
 
         <div className="container-fluid p-4 fade-in">
-          <span className="eyebrow mb-2 d-block">Around you</span>
-          <h2 className="page-title mb-1">Nearby Restaurants</h2>
+          <span className="eyebrow mb-2 d-block">{t("nearby.eyebrow")}</span>
+          <h2 className="page-title mb-1">{t("nearby.title")}</h2>
           <p className="text-muted mb-4">
-            Showing restaurants within {NEARBY_RADIUS_KM} km of your location
+            {t("nearby.subtitle", { radius: NEARBY_RADIUS_KM })}
           </p>
 
           {loading ? (
@@ -118,7 +120,7 @@ const NearbyRestaurants = () => {
                     />
 
                     <Marker position={[userLocation.lat, userLocation.lng]}>
-                      <Popup>You are here</Popup>
+                      <Popup>{t("nearby.youAreHere")}</Popup>
                     </Marker>
 
                     {nearbyRestaurants.map((r) => (
@@ -128,14 +130,14 @@ const NearbyRestaurants = () => {
                           <br />
                           {r.address}
                           <br />
-                          {r.distance.toFixed(1)} km away
+                          {t("nearby.distanceAway", { distance: r.distance.toFixed(1) })}
                           <br />
                           <a
                             href={`/restaurant/${r.id}`}
                             className="btn btn-cassava btn-sm mt-2"
                             style={{ display: "inline-block", textDecoration: "none" }}
                           >
-                            View menu
+                            {t("nearby.viewMenu")}
                           </a>
                         </Popup>
                       </Marker>
@@ -146,7 +148,7 @@ const NearbyRestaurants = () => {
 
               {nearbyRestaurants.length === 0 ? (
                 <p className="text-muted">
-                  No restaurants found within {NEARBY_RADIUS_KM} km. Try checking back later as more restaurants join the platform.
+                  {t("nearby.empty", { radius: NEARBY_RADIUS_KM })}
                 </p>
               ) : (
                 <div className="row">

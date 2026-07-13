@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
-import { getRestaurantById, getMenus, getReviews, getImageUrl, IMAGE_PLACEHOLDER } from "../services/api";
+import { getRestaurantById, getMenus, getReviews, getGalleryImages, getImageUrl, IMAGE_PLACEHOLDER } from "../services/api";
 import { useCart } from "../context/CartContext";
 
 import MenuCard from "../components/MenuCard";
@@ -11,11 +12,13 @@ import ReviewList from "../components/ReviewList";
 export default function RestaurantDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const cart = useCart();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [restaurant, setRestaurant] = useState(null);
   const [menus, setMenus] = useState([]);
+  const [gallery, setGallery] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [addedMessage, setAddedMessage] = useState(null);
   const [paymentNotice, setPaymentNotice] = useState(null);
@@ -29,6 +32,7 @@ export default function RestaurantDetail() {
   useEffect(() => {
     getRestaurantById(id).then((res) => setRestaurant(res?.data || res)).catch(console.log);
     getMenus(id).then((res) => setMenus(res?.data || res || [])).catch(console.log);
+    getGalleryImages(id).then((res) => setGallery(res?.data || res || [])).catch(() => setGallery([]));
     fetchReviews();
   }, [id, fetchReviews]);
 
@@ -41,12 +45,12 @@ export default function RestaurantDetail() {
     if (orderStatus === "success") {
       setPaymentNotice({
         type: "success",
-        text: "Payment received! The restaurant has been notified and will start preparing your order.",
+        text: t("restaurantDetail.paymentSuccess"),
       });
     } else if (orderStatus === "cancelled") {
       setPaymentNotice({
         type: "error",
-        text: "Checkout was cancelled - no charge was made. Your cart items are still saved.",
+        text: t("restaurantDetail.paymentCancelled"),
       });
     }
 
@@ -60,7 +64,7 @@ export default function RestaurantDetail() {
   const handleAddToOrder = (menu, quantity) => {
     if (!restaurant) return;
     cart.addItem(Number(id), restaurant.name, menu, quantity);
-    setAddedMessage(`${menu.name} added to cart`);
+    setAddedMessage(t("restaurantDetail.addedToCart", { name: menu.name }));
     setTimeout(() => setAddedMessage(null), 2000);
   };
 
@@ -99,7 +103,7 @@ export default function RestaurantDetail() {
             style={{ position: "absolute", top: 16, left: 16, background: "#181515" }}
           >
             <i className={`bi ${isOpen ? "bi-check-circle-fill" : "bi-x-circle-fill"}`} aria-hidden="true"></i>
-            {isOpen ? "Open now" : "Closed"}
+            {isOpen ? t("restaurantCard.openNow") : t("restaurantCard.closed")}
           </span>
         </div>
 
@@ -125,6 +129,26 @@ export default function RestaurantDetail() {
         </div>
       </div>
 
+      {gallery.length > 0 && (
+        <div className="card-soft mb-4 fade-in">
+          <div className="d-flex align-items-center justify-content-between mb-3">
+            <h3 style={{ margin: 0, fontSize: 18 }}>{t("restaurantDetail.gallery")}</h3>
+            <small className="text-muted">{t("restaurantDetail.galleryCount", { count: gallery.length })}</small>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))", gap: 10 }}>
+            {gallery.map((img) => (
+              <a key={img.id} href={getImageUrl(img.image)} target="_blank" rel="noreferrer">
+                <img
+                  src={getImageUrl(img.image)}
+                  alt={t("restaurantDetail.galleryImageAlt")}
+                  style={{ width: "100%", height: 130, objectFit: "cover", borderRadius: "var(--radius-sm)" }}
+                />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
       {paymentNotice && (
         <div
           className="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3 fade-in"
@@ -145,7 +169,7 @@ export default function RestaurantDetail() {
               className="btn btn-pepper btn-ripple btn-sm"
               onClick={() => navigate("/dashboard/orders")}
             >
-              <i className="bi bi-receipt me-2" aria-hidden="true"></i>View my orders &amp; receipt
+              <i className="bi bi-receipt me-2" aria-hidden="true"></i>{t("restaurantDetail.viewOrdersReceipt")}
             </button>
           )}
         </div>
@@ -153,12 +177,12 @@ export default function RestaurantDetail() {
 
       {/* MENU */}
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <h2 className="page-title" style={{ fontSize: 20, margin: 0 }}>Menu</h2>
+        <h2 className="page-title" style={{ fontSize: 20, margin: 0 }}>{t("restaurantDetail.menu")}</h2>
 
         {isThisRestaurantsCart && (
           <button className="btn btn-pepper btn-ripple" onClick={() => navigate("/cart")}>
             <i className="bi bi-cart3 me-2" aria-hidden="true"></i>
-            View cart ({cart.itemCount}) — {cart.total} FCFA
+            {t("restaurantDetail.viewCart", { count: cart.itemCount, total: cart.total })}
           </button>
         )}
       </div>
@@ -176,12 +200,12 @@ export default function RestaurantDetail() {
           ))}
         </div>
       ) : (
-        <p className="text-muted">This restaurant hasn't added any menu items yet.</p>
+        <p className="text-muted">{t("restaurantDetail.noMenu")}</p>
       )}
 
       {/* REVIEWS */}
       <div style={{ marginTop: 50 }}>
-        <h2 className="page-title" style={{ fontSize: 20 }}>Customer Reviews</h2>
+        <h2 className="page-title" style={{ fontSize: 20 }}>{t("restaurantDetail.reviews")}</h2>
 
         <div className="card-soft mb-4">
           <AddReview restaurantId={id} onReviewAdded={fetchReviews} />

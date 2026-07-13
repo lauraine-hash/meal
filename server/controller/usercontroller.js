@@ -14,6 +14,7 @@ const { sendMail } = require("../config/mailer");
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[+\d][\d\s]{7,14}$/;
 const RESET_CODE_TTL_MINUTES = 15;
+const JWT_SECRET = process.env.JWT_SECRET || "dev-jwt-secret-change-me";
 
 // REGISTER
 const registerUser = async (req, res) => {
@@ -76,7 +77,7 @@ const registerUser = async (req, res) => {
         id: newUser.id,
         role: newUser.role
       },
-      process.env.JWT_SECRET,
+      JWT_SECRET,
       {
         expiresIn: "7d"
       }
@@ -137,7 +138,7 @@ const loginUser = async (req, res) => {
         id: user.id,
         role: user.role
       },
-      process.env.JWT_SECRET,
+      JWT_SECRET,
       {
         expiresIn: "7d"
       }

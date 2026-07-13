@@ -1,18 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Sidebar from "../components/Sidebar";
 import TopNavbar from "../components/TopNavbar";
 import StatsCard from "../components/StatsCard";
 import RestaurantCard from "../components/RestaurantCard";
 import { getDashboardStats, getNotifications, getChatMessages, getRestaurants } from "../services/api";
 import { haversineKm } from "../utils/geo";
-
-const QUICK_ACTIONS = [
-  { to: "/dashboard/recipes", icon: "bi-journal-richtext", label: "Browse recipes" },
-  { to: "/dashboard/restaurants", icon: "bi-geo-alt", label: "Find nearby restaurants" },
-  { to: "/dashboard/add-recipe", icon: "bi-plus-circle", label: "Submit a recipe" },
-  { to: "/dashboard/ai", icon: "bi-heart-pulse", label: "Ask the AI Nutritionist" },
-];
 
 const ORDER_STATUS_ACCENT = {
   completed: "badge-soft--open",
@@ -31,7 +25,14 @@ function formatDate(ts) {
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const user = JSON.parse(localStorage.getItem("user")) || {};
+  const QUICK_ACTIONS = [
+    { to: "/dashboard/recipes", icon: "bi-journal-richtext", label: t("dashboardView.quickRecipes") },
+    { to: "/dashboard/restaurants", icon: "bi-geo-alt", label: t("dashboardView.quickRestaurants") },
+    { to: "/dashboard/add-recipe", icon: "bi-plus-circle", label: t("dashboardView.quickAddRecipe") },
+    { to: "/dashboard/ai", icon: "bi-heart-pulse", label: t("dashboardView.quickAi") },
+  ];
 
   const [stats, setStats] = useState({
     totalSavedRecipes: 0,
@@ -104,15 +105,15 @@ const Dashboard = () => {
           <div className="welcome-banner fade-in">
             <div>
               <div className="eyebrow" style={{ color: "var(--palmwine)", marginBottom: 8 }}>
-                Welcome back
+                {t("dashboardView.welcomeBack")}
               </div>
-              <h2 style={{ margin: 0, fontSize: 24 }}>Hi {user?.username || "there"} 👋</h2>
+              <h2 style={{ margin: 0, fontSize: 24 }}>{t("dashboardView.hello", { name: user?.username || t("nav.there") })} 👋</h2>
               <p style={{ margin: "6px 0 0", color: "rgba(255,255,255,0.75)", fontSize: 14.5 }}>
-                Here's what's happening with your account today.
+                {t("dashboardView.subtitle")}
               </p>
             </div>
             <button className="btn btn-pepper btn-ripple" onClick={() => navigate("/dashboard/recipes")}>
-              Browse recipes
+              {t("dashboardView.quickRecipes")}
             </button>
           </div>
 
@@ -126,10 +127,10 @@ const Dashboard = () => {
             </div>
           ) : (
             <div className="row mb-4">
-              <StatsCard title="Saved Recipes" value={stats.totalSavedRecipes} accent="pepper" icon="bi-heart" />
-              <StatsCard title="Orders" value={stats.totalOrders} accent="cassava" icon="bi-receipt" />
-              <StatsCard title="Favorite Restaurants" value={stats.totalFavorites} accent="palmwine" icon="bi-star" />
-              <StatsCard title="Notifications" value={unreadCount} accent="aubergine" icon="bi-bell" />
+              <StatsCard title={t("dashboardView.savedRecipes")} value={stats.totalSavedRecipes} accent="pepper" icon="bi-heart" />
+              <StatsCard title={t("dashboardView.orders")} value={stats.totalOrders} accent="cassava" icon="bi-receipt" />
+              <StatsCard title={t("dashboardView.favoriteRestaurants")} value={stats.totalFavorites} accent="palmwine" icon="bi-star" />
+              <StatsCard title={t("dashboardView.notifications")} value={unreadCount} accent="aubergine" icon="bi-bell" />
             </div>
           )}
 
@@ -138,14 +139,14 @@ const Dashboard = () => {
             <div className="col-md-6 mb-3">
               <div className="card-soft h-100 slide-up slide-up-1">
                 <div className="d-flex justify-content-between align-items-center mb-3">
-                  <h5 className="mb-0" style={{ fontSize: 15.5 }}>Recent activity</h5>
+                  <h5 className="mb-0" style={{ fontSize: 15.5 }}>{t("dashboardView.recentActivity")}</h5>
                   <Link to="/dashboard/orders" style={{ fontSize: 13, color: "var(--pepper-dark)", fontWeight: 600, textDecoration: "none" }}>
-                    View all
+                    {t("common.viewAll")}
                   </Link>
                 </div>
 
                 {stats.recentOrders.length === 0 ? (
-                  <p className="text-muted mb-0" style={{ fontSize: 13.5 }}>No orders yet — your activity will show up here.</p>
+                  <p className="text-muted mb-0" style={{ fontSize: 13.5 }}>{t("dashboardView.noRecentOrders")}</p>
                 ) : (
                   <div className="d-flex flex-column gap-3">
                     {stats.recentOrders.map((order) => (
@@ -155,9 +156,9 @@ const Dashboard = () => {
                           <div className="text-muted" style={{ fontSize: 12.5 }}>{formatDate(order.created_at)}</div>
                         </div>
                         <div className="d-flex align-items-center gap-2">
-                          <span style={{ fontFamily: "var(--font-mono)", fontSize: 13 }}>{order.total_amount} FCFA</span>
+                          <span style={{ fontFamily: "var(--font-mono)", fontSize: 13 }}>{t("cart.itemTotal", { total: order.total_amount })}</span>
                           <span className={`badge-soft ${ORDER_STATUS_ACCENT[order.status] || "badge-soft--neutral"}`}>
-                            {order.status}
+                            {t(`status.${order.status}`, order.status)}
                           </span>
                         </div>
                       </div>
@@ -171,15 +172,15 @@ const Dashboard = () => {
             <div className="col-md-6 mb-3">
               <div className="card-soft h-100 slide-up slide-up-2">
                 <div className="d-flex justify-content-between align-items-center mb-3">
-                  <h5 className="mb-0" style={{ fontSize: 15.5 }}>Recent AI recommendations</h5>
+                  <h5 className="mb-0" style={{ fontSize: 15.5 }}>{t("dashboardView.recentAi")}</h5>
                   <Link to="/dashboard/ai" style={{ fontSize: 13, color: "var(--pepper-dark)", fontWeight: 600, textDecoration: "none" }}>
-                    Open chat
+                    {t("dashboardView.openChat")}
                   </Link>
                 </div>
 
                 {recentAiMessages.length === 0 ? (
                   <p className="text-muted mb-0" style={{ fontSize: 13.5 }}>
-                    Ask the AI Nutritionist for a meal plan and your latest picks will appear here.
+                    {t("dashboardView.noAi")}
                   </p>
                 ) : (
                   <div className="d-flex flex-column gap-3">
@@ -201,14 +202,14 @@ const Dashboard = () => {
 
           {/* NEARBY RESTAURANTS */}
           <div className="d-flex justify-content-between align-items-center mb-3">
-            <h5 style={{ fontSize: 15.5, margin: 0 }}>Nearby restaurants</h5>
+            <h5 style={{ fontSize: 15.5, margin: 0 }}>{t("dashboardView.nearbyRestaurants")}</h5>
             <Link to="/dashboard/restaurants" style={{ fontSize: 13, color: "var(--pepper-dark)", fontWeight: 600, textDecoration: "none" }}>
-              View all
+              {t("common.viewAll")}
             </Link>
           </div>
           <div className="row mb-4">
             {nearbyRestaurants.length === 0 ? (
-              <p className="text-muted">No restaurants on the platform yet.</p>
+              <p className="text-muted">{t("dashboardView.noRestaurants")}</p>
             ) : (
               nearbyRestaurants.map((r, i) => {
                 const distanceKm = userLocation
@@ -223,7 +224,7 @@ const Dashboard = () => {
             )}
           </div>
 
-          <h5 style={{ fontSize: 15, marginBottom: 12, color: "var(--muted)" }}>Quick actions</h5>
+          <h5 style={{ fontSize: 15, marginBottom: 12, color: "var(--muted)" }}>{t("dashboardView.quickActions")}</h5>
           <div className="row">
             {QUICK_ACTIONS.map((action) => (
               <div className="col-md-3 mb-3" key={action.to}>

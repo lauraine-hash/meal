@@ -51,7 +51,7 @@ const TopNavbar = () => {
         );
 
         unseen.forEach((n) => {
-          showBrowserNotification("Meal Labs", {
+          showBrowserNotification(t("sidebar.brand"), {
             body: n.message,
             tag: `notification-${n.id}`,
             onClick: () => navigate(user.role === "owner" ? "/owner" : "/dashboard/notifications"),

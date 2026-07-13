@@ -1,11 +1,13 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Sidebar from "../components/Sidebar";
 import TopNavbar from "../components/TopNavbar";
 import { getSavedRecipes, unsaveRecipe, getImageUrl } from "../services/api";
 
 const SavedRecipes = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -44,8 +46,8 @@ const SavedRecipes = () => {
         <TopNavbar />
 
         <div className="container-fluid p-4">
-          <span className="eyebrow mb-2 d-block">Your collection</span>
-          <h2 className="page-title mb-4">Saved Recipes</h2>
+          <span className="eyebrow mb-2 d-block">{t("savedRecipesPage.eyebrow")}</span>
+          <h2 className="page-title mb-4">{t("savedRecipesPage.title")}</h2>
 
           {loading ? (
             <div className="row">
@@ -65,10 +67,10 @@ const SavedRecipes = () => {
               <div className="icon-badge mx-auto" style={{ borderRadius: "50%", background: "var(--pepper-soft)", color: "var(--pepper-dark)" }}>
                 <i className="bi bi-heart" aria-hidden="true"></i>
               </div>
-              <h5 className="mt-2 mb-1">No saved recipes yet</h5>
-              <p className="text-muted mb-3">Browse recipes and tap the heart icon to save your favorites here.</p>
+              <h5 className="mt-2 mb-1">{t("savedRecipesPage.emptyTitle")}</h5>
+              <p className="text-muted mb-3">{t("savedRecipesPage.emptyText")}</p>
               <button className="btn btn-pepper btn-ripple" onClick={() => navigate("/dashboard/recipes")}>
-                Browse recipes
+                {t("dashboardView.quickRecipes")}
               </button>
             </div>
           ) : (
@@ -96,14 +98,14 @@ const SavedRecipes = () => {
                           className="btn btn-pepper btn-ripple flex-grow-1"
                           onClick={() => navigate(`/recipe/${recipe.id}`)}
                         >
-                          View
+                          {t("savedRecipesPage.view")}
                         </button>
                         <button
                           className="site-navbar__icon-btn"
                           style={{ color: "var(--danger)" }}
                           onClick={() => handleRemove(recipe.id)}
-                          aria-label={`Remove ${recipe.name} from saved recipes`}
-                          title="Remove"
+                          aria-label={t("savedRecipesPage.removeLabel", { name: recipe.name })}
+                          title={t("common.remove")}
                         >
                           <i className="bi bi-trash3" aria-hidden="true"></i>
                         </button>

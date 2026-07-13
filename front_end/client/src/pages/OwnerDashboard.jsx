@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import api, {
   getOwnerOrders,
   updateOrderStatus,
@@ -16,6 +17,7 @@ const STATUS_OPTIONS = ["pending", "accepted", "preparing", "delivering", "compl
 const OPEN_STATUSES = ["pending", "accepted", "preparing", "delivering"];
 
 export default function OwnerDashboard() {
+  const { t } = useTranslation();
   const [reviews, setReviews] = useState([]);
   const [orders, setOrders] = useState([]);
   const [notifications, setNotifications] = useState([]);
@@ -62,7 +64,7 @@ export default function OwnerDashboard() {
   const handlePaymentSuccess = async () => {
     setShowPaymentModal(false);
     await loadSubscription();
-    setPaymentNotice({ type: "success", text: "Subscription active! You can now manage your restaurant." });
+    setPaymentNotice({ type: "success", text: t("ownerDashboard.subscriptionActivated") });
   };
 
   const handleStatusChange = async (orderId, status) => {
@@ -107,7 +109,7 @@ export default function OwnerDashboard() {
 
         <div className="container-fluid p-4">
           <div className="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
-            <h1 className="page-title mb-0">Owner Dashboard</h1>
+            <h1 className="page-title mb-0">{t("ownerDashboard.title")}</h1>
 
             {subscription && (
               <span
@@ -116,10 +118,10 @@ export default function OwnerDashboard() {
                 }`}
               >
                 {!subscription.isSubscribed
-                  ? "Subscription inactive"
+                  ? t("ownerDashboard.subscriptionInactive")
                   : subscription.inGracePeriod
-                    ? `Grace period — renew by ${new Date(subscription.expiresAt).toLocaleDateString()}`
-                    : `Active — renews ${new Date(subscription.expiresAt).toLocaleDateString()}`}
+                    ? t("ownerDashboard.gracePeriod", { date: new Date(subscription.expiresAt).toLocaleDateString() })
+                    : t("ownerDashboard.activeRenews", { date: new Date(subscription.expiresAt).toLocaleDateString() })}
               </span>
             )}
           </div>
@@ -127,19 +129,19 @@ export default function OwnerDashboard() {
           {!loading && (
             <div className="stat-grid">
               <div className="stat-card" style={{ "--accent-color": "var(--pepper)" }}>
-                <div className="stat-card__label">Orders in progress</div>
+                <div className="stat-card__label">{t("ownerDashboard.statOrdersInProgress")}</div>
                 <div className="stat-card__value">{pendingOrderCount}</div>
               </div>
               <div className="stat-card" style={{ "--accent-color": "var(--cassava)" }}>
-                <div className="stat-card__label">Completed revenue</div>
+                <div className="stat-card__label">{t("ownerDashboard.statCompletedRevenue")}</div>
                 <div className="stat-card__value" style={{ fontSize: 21 }}>{revenue.toLocaleString()} F</div>
               </div>
               <div className="stat-card" style={{ "--accent-color": "var(--palmwine-dark)" }}>
-                <div className="stat-card__label">Average rating</div>
+                <div className="stat-card__label">{t("ownerDashboard.statAverageRating")}</div>
                 <div className="stat-card__value">{avgRating ?? "—"}{avgRating ? " ★" : ""}</div>
               </div>
               <div className="stat-card" style={{ "--accent-color": "var(--aubergine)" }}>
-                <div className="stat-card__label">Unread notifications</div>
+                <div className="stat-card__label">{t("ownerDashboard.statUnreadNotifications")}</div>
                 <div className="stat-card__value">{unreadCount}</div>
               </div>
             </div>
@@ -166,13 +168,12 @@ export default function OwnerDashboard() {
             >
               <i className="bi bi-hourglass-split fs-5" aria-hidden="true"></i>
               <span style={{ flex: 1, minWidth: 240 }}>
-                Your subscription payment didn't go through, but you have a 3-day grace period —
-                you can still manage your restaurant until{" "}
-                <strong>{new Date(subscription.expiresAt).toLocaleDateString()}</strong> plus 3 days.
-                Renew now via Mobile Money to avoid losing access.
+                {t("ownerDashboard.gracePeriodBefore")}
+                <strong>{new Date(subscription.expiresAt).toLocaleDateString()}</strong>
+                {t("ownerDashboard.gracePeriodAfter")}
               </span>
               <button className="btn btn-outline-soft btn-sm" onClick={() => setShowPaymentModal(true)}>
-                Renew now
+                {t("ownerDashboard.renewNow")}
               </button>
             </div>
           )}
@@ -182,22 +183,20 @@ export default function OwnerDashboard() {
               <div className="icon-badge mx-auto" style={{ borderRadius: "50%", background: "var(--pepper-soft)", color: "var(--pepper-dark)", width: 56, height: 56 }}>
                 <i className="bi bi-lock-fill" aria-hidden="true"></i>
               </div>
-              <h4 style={{ marginBottom: 8 }}>Activate your owner subscription</h4>
+              <h4 style={{ marginBottom: 8 }}>{t("ownerDashboard.activateSubscriptionTitle")}</h4>
               <p className="text-muted mb-3" style={{ maxWidth: 460, margin: "0 auto 20px" }}>
-                Managing your restaurant, menu, and photos requires an active subscription —{" "}
-                {subscription.price} FCFA/month, billed via Mobile Money. Your orders and notifications
-                below still work even if your subscription has lapsed, so you won't lose track of anything.
+                {t("ownerDashboard.activateSubscriptionText", { price: subscription.price })}
               </p>
               <button className="btn btn-pepper btn-ripple" style={{ padding: "11px 26px" }} onClick={() => setShowPaymentModal(true)}>
-                <i className="bi bi-phone me-2" aria-hidden="true"></i>Subscribe — {subscription.price} FCFA/month
+                <i className="bi bi-phone me-2" aria-hidden="true"></i>{t("ownerDashboard.subscribeButton", { price: subscription.price })}
               </button>
             </div>
           )}
 
           {showPaymentModal && (
             <MobileMoneyModal
-              title="Subscribe as Restaurant Owner"
-              amountLabel={`${subscription?.price || 10000} FCFA / month`}
+              title={t("ownerDashboard.subscribeModalTitle")}
+              amountLabel={t("ai.amountLabel", { price: subscription?.price || 10000 })}
               startCheckout={createOwnerCheckoutSession}
               onSuccess={handlePaymentSuccess}
               onClose={() => setShowPaymentModal(false)}
@@ -215,12 +214,12 @@ export default function OwnerDashboard() {
               {/* NOTIFICATIONS */}
               <div className="card-soft mb-4">
                 <div className="d-flex align-items-center gap-2 mb-3">
-                  <h3 className="mb-0" style={{ fontSize: 18 }}>Notifications</h3>
-                  {unreadCount > 0 && <span className="tab-count">{unreadCount} new</span>}
+                  <h3 className="mb-0" style={{ fontSize: 18 }}>{t("notificationsPage.title")}</h3>
+                  {unreadCount > 0 && <span className="tab-count">{t("notificationsPage.newCount", { count: unreadCount })}</span>}
                 </div>
 
                 {notifications.length === 0 ? (
-                  <p className="text-muted mb-0">No notifications yet.</p>
+                  <p className="text-muted mb-0">{t("notificationsPage.empty")}</p>
                 ) : (
                   <div>
                     {notifications.map((n) => (
@@ -232,7 +231,7 @@ export default function OwnerDashboard() {
                         <span>{n.message}</span>
                         {!n.is_read && (
                           <button className="btn btn-outline-soft btn-sm" onClick={() => handleMarkRead(n.id)}>
-                            Mark read
+                            {t("notificationsPage.markRead")}
                           </button>
                         )}
                       </div>
@@ -243,22 +242,22 @@ export default function OwnerDashboard() {
 
               {/* ORDERS */}
               <div className="card-soft mb-4">
-                <h3 className="mb-3" style={{ fontSize: 18 }}>Orders</h3>
+                <h3 className="mb-3" style={{ fontSize: 18 }}>{t("ownerDashboard.ordersTitle")}</h3>
 
                 {orders.length === 0 ? (
-                  <p className="text-muted mb-0">No orders yet.</p>
+                  <p className="text-muted mb-0">{t("ownerDashboard.noOrders")}</p>
                 ) : (
                   <div className="table-responsive">
                     <table className="table align-middle">
                       <thead>
                         <tr style={{ fontSize: 13, color: "var(--muted)" }}>
-                          <th>#</th>
-                          <th>Restaurant</th>
-                          <th>Customer</th>
-                          <th>Delivery</th>
-                          <th>Total</th>
-                          <th>Status</th>
-                          <th>Date</th>
+                          <th>{t("adminDashboard.colNumber")}</th>
+                          <th>{t("adminDashboard.colRestaurant")}</th>
+                          <th>{t("adminDashboard.colCustomer")}</th>
+                          <th>{t("ownerDashboard.colDelivery")}</th>
+                          <th>{t("adminDashboard.colTotal")}</th>
+                          <th>{t("adminDashboard.colStatus")}</th>
+                          <th>{t("adminDashboard.colDate")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -266,7 +265,20 @@ export default function OwnerDashboard() {
                           <tr key={order.id}>
                             <td style={{ fontFamily: "var(--font-mono)" }}>#{order.id}</td>
                             <td>{order.restaurant_name}</td>
-                            <td>{order.customer_name}<br /><small className="text-muted">{order.customer_phone}</small></td>
+                            <td>
+                              <div>{order.customer_name}</div>
+                              {order.customer_phone ? (
+                                <a
+                                  href={`tel:${order.customer_phone}`}
+                                  style={{ fontSize: 12.5, color: "var(--pepper-dark)", fontWeight: 600, textDecoration: "none" }}
+                                >
+                                  <i className="bi bi-telephone me-1" aria-hidden="true"></i>
+                                  {order.customer_phone}
+                                </a>
+                              ) : (
+                                <small className="text-muted">{t("ownerDashboard.noPhoneProvided")}</small>
+                              )}
+                            </td>
                             <td style={{ maxWidth: 220 }}>
                               {order.delivery_address && (
                                 <div style={{ fontSize: 13 }}>{order.delivery_address}</div>
@@ -278,10 +290,10 @@ export default function OwnerDashboard() {
                                   rel="noreferrer"
                                   style={{ color: "var(--pepper-dark)", fontSize: 12.5, fontWeight: 600 }}
                                 >
-                                  <i className="bi bi-geo-alt me-1" aria-hidden="true"></i>View on map
+                                  <i className="bi bi-geo-alt me-1" aria-hidden="true"></i>{t("ownerDashboard.viewOnMap")}
                                 </a>
                               ) : (
-                                <span className="text-muted" style={{ fontSize: 12.5 }}>No location set</span>
+                                <span className="text-muted" style={{ fontSize: 12.5 }}>{t("ownerDashboard.noLocationSet")}</span>
                               )}
                             </td>
                             <td style={{ fontFamily: "var(--font-mono)" }}>{order.total_amount} FCFA</td>
@@ -290,7 +302,7 @@ export default function OwnerDashboard() {
                                 <PotStatus status={order.status} />
                                 {order.status === "completed" && order.delivery_confirmed_by === "customer" && (
                                   <span style={{ fontSize: 11, color: "var(--cassava)", fontWeight: 600 }}>
-                                    <i className="bi bi-patch-check-fill me-1"></i>Confirmed by customer
+                                    <i className="bi bi-patch-check-fill me-1"></i>{t("ownerDashboard.confirmedByCustomer")}
                                   </span>
                                 )}
                                 <select
@@ -300,7 +312,7 @@ export default function OwnerDashboard() {
                                   style={{ fontSize: 12 }}
                                 >
                                   {STATUS_OPTIONS.map((s) => (
-                                    <option key={s} value={s}>{s}</option>
+                                    <option key={s} value={s}>{t(`status.${s}`, s)}</option>
                                   ))}
                                 </select>
                               </div>
@@ -318,10 +330,10 @@ export default function OwnerDashboard() {
 
               {/* REVIEWS */}
               <div className="card-soft">
-                <h3 className="mb-3" style={{ fontSize: 18 }}>Reviews</h3>
+                <h3 className="mb-3" style={{ fontSize: 18 }}>{t("ownerDashboard.reviewsTitle")}</h3>
 
                 {reviews.length === 0 ? (
-                  <p className="text-muted mb-0">No reviews yet.</p>
+                  <p className="text-muted mb-0">{t("reviews.empty")}</p>
                 ) : (
                   reviews.map((r) => (
                     <div key={r.id} className="py-2" style={{ borderBottom: "1px solid var(--line)" }}>

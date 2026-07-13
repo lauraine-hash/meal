@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { forgotPassword, resetPassword } from "../services/api";
 import authBg from "../assets/backgrounds/food-rustic.webp";
 
@@ -7,6 +8,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function ForgotPassword() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [stage, setStage] = useState("email"); // "email" | "code"
   const [email, setEmail] = useState("");
@@ -24,18 +26,18 @@ function ForgotPassword() {
     setError(null);
 
     if (!EMAIL_REGEX.test(email)) {
-      setError("Please enter a valid email address.");
+      setError(t("forgot.invalidEmail"));
       return;
     }
 
     setSubmitting(true);
     try {
       const res = await forgotPassword(email);
-      setInfo(res?.message || "If an account exists for that email, a code has been sent.");
+      setInfo(res?.message || t("forgot.sentInfo"));
       setStage("code");
     } catch (err) {
       console.error(err);
-      setError(err.response?.data?.message || "Something went wrong. Please try again.");
+      setError(err.response?.data?.message || t("common.genericError"));
     } finally {
       setSubmitting(false);
     }
@@ -46,10 +48,10 @@ function ForgotPassword() {
     setSubmitting(true);
     try {
       const res = await forgotPassword(email);
-      setInfo(res?.message || "A new code has been sent.");
+      setInfo(res?.message || t("forgot.resentInfo"));
     } catch (err) {
       console.error(err);
-      setError("Couldn't resend the code. Please try again.");
+      setError(t("forgot.resendError"));
     } finally {
       setSubmitting(false);
     }
@@ -60,15 +62,15 @@ function ForgotPassword() {
     setError(null);
 
     if (code.trim().length !== 6) {
-      setError("Enter the 6-digit code from your email.");
+      setError(t("forgot.invalidCode"));
       return;
     }
     if (newPassword.length < 6) {
-      setError("Password must be at least 6 characters.");
+      setError(t("register.invalidPassword"));
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError("Passwords don't match.");
+      setError(t("forgot.passwordMismatch"));
       return;
     }
 
@@ -78,7 +80,7 @@ function ForgotPassword() {
       navigate("/login?reset=1");
     } catch (err) {
       console.error(err);
-      setError(err.response?.data?.message || "Couldn't reset your password. Please try again.");
+      setError(err.response?.data?.message || t("forgot.resetError"));
     } finally {
       setSubmitting(false);
     }
@@ -88,12 +90,12 @@ function ForgotPassword() {
     <div className="auth-shell fade-in">
       <div className="auth-shell__art" style={{ backgroundImage: `url(${authBg})` }}>
         <div className="auth-shell__art-content">
-          <span className="eyebrow" style={{ color: "var(--palmwine)" }}>Meal Labs</span>
+          <span className="eyebrow" style={{ color: "var(--palmwine)" }}>{t("sidebar.brand")}</span>
           <h2 style={{ color: "#fff", fontSize: 28, marginTop: 10, marginBottom: 10 }}>
-            Forgot your password?
+            {t("forgot.heroTitle")}
           </h2>
           <p style={{ color: "rgba(255,255,255,0.8)", fontSize: 14.5, maxWidth: 320, margin: 0 }}>
-            No worries - we'll email you a code so you can set a new one.
+            {t("forgot.heroSubtitle")}
           </p>
         </div>
       </div>
@@ -105,12 +107,12 @@ function ForgotPassword() {
               <span className="brand-wordmark__accent">ML</span>&nbsp;Meal&nbsp;Labs
             </div>
             <h2 className="page-title mb-1" style={{ marginBottom: 4 }}>
-              {stage === "email" ? "Reset your password" : "Check your email"}
+              {stage === "email" ? t("forgot.title") : t("forgot.checkEmail")}
             </h2>
             <p className="text-muted" style={{ fontSize: 14 }}>
               {stage === "email"
-                ? "Enter the email on your account and we'll send you a verification code."
-                : `Enter the 6-digit code we sent to ${email}.`}
+                ? t("forgot.instructions")
+                : t("forgot.codeSentTo", { email })}
             </p>
           </div>
 
@@ -142,11 +144,11 @@ function ForgotPassword() {
 
           {stage === "email" ? (
             <form onSubmit={handleSendCode}>
-              <label className="form-label">Email</label>
+              <label className="form-label">{t("forms.email")}</label>
               <input
                 className="form-control mb-4"
                 type="email"
-                placeholder="you@example.com"
+                placeholder={t("forms.emailPlaceholder")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
@@ -155,12 +157,12 @@ function ForgotPassword() {
               />
 
               <button className="btn btn-pepper btn-ripple w-100" type="submit" disabled={submitting} style={{ padding: "12px 0" }}>
-                {submitting ? "Sending code..." : "Send verification code"}
+                {submitting ? t("forgot.sending") : t("forgot.sendCode")}
               </button>
             </form>
           ) : (
             <form onSubmit={handleResetPassword}>
-              <label className="form-label">Verification code</label>
+              <label className="form-label">{t("forgot.verificationCode")}</label>
               <input
                 className="form-control mb-3"
                 type="text"
@@ -174,12 +176,12 @@ function ForgotPassword() {
                 required
               />
 
-              <label className="form-label">New password</label>
+              <label className="form-label">{t("forgot.newPassword")}</label>
               <div className="position-relative mb-3">
                 <input
                   className="form-control"
                   type={showPassword ? "text" : "password"}
-                  placeholder="At least 6 characters"
+                  placeholder={t("forms.passwordMin")}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   autoComplete="new-password"
@@ -191,17 +193,17 @@ function ForgotPassword() {
                   onClick={() => setShowPassword((s) => !s)}
                   className="site-navbar__icon-btn"
                   style={{ position: "absolute", right: 4, top: "50%", transform: "translateY(-50%)", width: 34, height: 34, fontSize: 15 }}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? t("forms.hidePassword") : t("forms.showPassword")}
                 >
                   <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`} aria-hidden="true"></i>
                 </button>
               </div>
 
-              <label className="form-label">Confirm new password</label>
+              <label className="form-label">{t("forgot.confirmNewPassword")}</label>
               <input
                 className="form-control mb-4"
                 type={showPassword ? "text" : "password"}
-                placeholder="Re-enter your new password"
+                placeholder={t("forgot.confirmPlaceholder")}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 autoComplete="new-password"
@@ -209,7 +211,7 @@ function ForgotPassword() {
               />
 
               <button className="btn btn-pepper btn-ripple w-100" type="submit" disabled={submitting} style={{ padding: "12px 0" }}>
-                {submitting ? "Resetting..." : "Reset password"}
+                {submitting ? t("forgot.resetting") : t("forgot.resetPassword")}
               </button>
 
               <button
@@ -218,14 +220,14 @@ function ForgotPassword() {
                 disabled={submitting}
                 className="btn btn-outline-soft w-100 mt-2"
               >
-                Resend code
+                {t("forgot.resendCode")}
               </button>
             </form>
           )}
 
           <p className="text-center mt-4 mb-0" style={{ fontSize: 14 }}>
             <Link to="/login" style={{ color: "var(--pepper-dark)", fontWeight: 600 }}>
-              <i className="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to login
+              <i className="bi bi-arrow-left me-1" aria-hidden="true"></i>{t("forgot.backToLogin")}
             </Link>
           </p>
         </div>

@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import API from "../services/api";
 import authBg from "../assets/backgrounds/food-rustic.webp";
 
 function Login() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
 
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
@@ -41,7 +43,7 @@ function Login() {
       else navigate("/");
     } catch (err) {
       console.error(err);
-      setError(err.response?.data?.message || "Login failed. Check your details and try again.");
+      setError(err.response?.data?.message || t("login.error"));
     } finally {
       setSubmitting(false);
     }
@@ -51,12 +53,12 @@ function Login() {
     <div className="auth-shell fade-in">
       <div className="auth-shell__art" style={{ backgroundImage: `url(${authBg})` }}>
         <div className="auth-shell__art-content">
-          <span className="eyebrow" style={{ color: "var(--palmwine)" }}>Meal Labs</span>
+          <span className="eyebrow" style={{ color: "var(--palmwine)" }}>{t("sidebar.brand")}</span>
           <h2 style={{ color: "#fff", fontSize: 28, marginTop: 10, marginBottom: 10 }}>
-            Good food, matched to you
+            {t("login.heroTitle")}
           </h2>
           <p style={{ color: "rgba(255,255,255,0.8)", fontSize: 14.5, maxWidth: 320, margin: 0 }}>
-            Sign in to pick up your saved recipes, past orders, and AI recommendations.
+            {t("login.heroSubtitle")}
           </p>
         </div>
       </div>
@@ -65,10 +67,10 @@ function Login() {
         <div style={{ maxWidth: 380, width: "100%" }}>
           <div className="text-center mb-4">
             <div className="brand-wordmark brand-wordmark--lg brand-wordmark--on-light">
-              <span className="brand-wordmark__accent">ML</span>&nbsp;Meal&nbsp;Labs
+              <span className="brand-wordmark__accent">ML</span>&nbsp;{t("sidebar.brand")}
             </div>
-            <h2 className="page-title mb-1" style={{ marginBottom: 4 }}>Welcome back</h2>
-            <p className="text-muted" style={{ fontSize: 14 }}>Log in to your account</p>
+            <h2 className="page-title mb-1" style={{ marginBottom: 4 }}>{t("login.title")}</h2>
+            <p className="text-muted" style={{ fontSize: 14 }}>{t("login.subtitle")}</p>
           </div>
 
           {justRegistered && (
@@ -80,7 +82,7 @@ function Login() {
               }}
             >
               <i className="bi bi-check-circle-fill" aria-hidden="true"></i>
-              Account created! Log in to continue.
+              {t("login.registered")}
             </div>
           )}
 
@@ -93,7 +95,7 @@ function Login() {
               }}
             >
               <i className="bi bi-check-circle-fill" aria-hidden="true"></i>
-              Password reset! Log in with your new password.
+              {t("login.resetSuccess")}
             </div>
           )}
 
@@ -111,19 +113,19 @@ function Login() {
           )}
 
           <form onSubmit={handleSubmit}>
-            <label className="form-label">Email</label>
+            <label className="form-label">{t("forms.email")}</label>
             <input
               className="form-control mb-3"
               type="email"
               name="email"
-              placeholder="you@example.com"
+              placeholder={t("forms.emailPlaceholder")}
               value={form.email}
               onChange={handleChange}
               autoComplete="email"
               required
             />
 
-            <label className="form-label">Password</label>
+            <label className="form-label">{t("forms.password")}</label>
             <div className="position-relative mb-2">
               <input
                 className="form-control"
@@ -141,7 +143,7 @@ function Login() {
                 onClick={() => setShowPassword((s) => !s)}
                 className="site-navbar__icon-btn"
                 style={{ position: "absolute", right: 4, top: "50%", transform: "translateY(-50%)", width: 34, height: 34, fontSize: 15 }}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? t("forms.hidePassword") : t("forms.showPassword")}
               >
                 <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`} aria-hidden="true"></i>
               </button>
@@ -149,17 +151,17 @@ function Login() {
 
             <div className="text-end mb-4">
               <Link to="/forgot-password" style={{ fontSize: 13, color: "var(--pepper-dark)", fontWeight: 600 }}>
-                Forgot password?
+                {t("login.forgotPassword")}
               </Link>
             </div>
 
             <button className="btn btn-pepper btn-ripple w-100" type="submit" disabled={submitting} style={{ padding: "12px 0" }}>
-              {submitting ? "Logging in..." : "Log in"}
+              {submitting ? t("login.loggingIn") : t("login.submit")}
             </button>
           </form>
 
           <p className="text-center mt-4 mb-0" style={{ fontSize: 14 }}>
-            Don't have an account? <Link to="/register" style={{ color: "var(--pepper-dark)", fontWeight: 600 }}>Register</Link>
+            {t("login.noAccount")} <Link to="/register" style={{ color: "var(--pepper-dark)", fontWeight: 600 }}>{t("login.registerLink")}</Link>
           </p>
         </div>
       </div>
